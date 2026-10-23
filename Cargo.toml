@@ -1,0 +1,8 @@
+[workspace]
+members = ["crates/place_reader", "crates/pinky-port"]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.98.1"

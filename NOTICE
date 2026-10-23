@@ -1,0 +1,12 @@
+pinky-port is licensed under the Apache License, Version 2.0.
+
+crates/place_reader/src/binary.rs, xml.rs, xml_parse.rs, input.rs, tree.rs, types.rs, and
+types/attributes.rs derive from the reading code and value definitions of
+rbx-dom (https://github.com/rojo-rbx/rbx-dom), commit
+dbec31dbe6de9bc7d2b6dd78c35bb67b9236ebda.
+These files have been modified to remove dependencies and reflection,
+use deterministic referents, and validate hostile input with bounded,
+fallible allocation and iterative traversal.
+
+Copyright (c) 2018-2025 The Rojo Developers.
+The MIT license for this code is reproduced in LICENSES/rbx-dom-MIT.txt.
