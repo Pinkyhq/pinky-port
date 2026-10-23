@@ -1,0 +1,110 @@
+<pinky version="1" era="e1">
+<Item class="Folder" referent="R1">
+<Properties>
+<string name="Name">First</string>
+<BinaryString name="v1">cmF3/wA=</BinaryString>
+<Axes name="v10"><axes>1</axes></Axes>
+<int name="v11">1</int>
+<Color3 name="v12"><R>1</R><G>0</G><B>0</B></Color3>
+<Vector2 name="v13"><X>1</X><Y>4</Y></Vector2>
+<Vector3 name="v14"><X>1</X><Y>4</Y><Z>7</Z></Vector3>
+<CoordinateFrame name="v16"><X>1</X><Y>4</Y><Z>7</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<token name="v18">0</token>
+<Ref name="v19">R2</Ref>
+<bool name="v2">false</bool>
+<Vector3int16 name="v20"><X>-1</X><Y>2</Y><Z>3</Z></Vector3int16>
+<NumberSequence name="v21">0 1 0.25 1 2 0.5 </NumberSequence>
+<ColorSequence name="v22">0 1 0 0 0 1 0 1 0 0 </ColorSequence>
+<NumberRange name="v23">1 2 </NumberRange>
+<Rect2D name="v24"><min><X>1</X><Y>4</Y></min><max><X>7</X><Y>10</Y></max></Rect2D>
+<PhysicalProperties name="v25"><CustomPhysics>false</CustomPhysics></PhysicalProperties>
+<Color3uint8 name="v26">66567</Color3uint8>
+<int64 name="v27">-1</int64>
+<BinaryString name="v28">c2hhcmVkAGRhdGE=</BinaryString>
+<int name="v3">-123</int>
+<OptionalCoordinateFrame name="v30"></OptionalCoordinateFrame>
+<UniqueId name="v31">00000000000000090000000800000007</UniqueId>
+<Font name="v32"><Family><url>family</url></Family><Weight>700</Weight><Style>Italic</Style><CachedFaceId><url>cached</url></CachedFaceId></Font>
+<SecurityCapabilities name="v33">1</SecurityCapabilities>
+<Content name="v34"><url>asset://one</url></Content>
+<float name="v4">1.25</float>
+<double name="v5">1.5</double>
+<UDim name="v6"><S>0.5</S><O>-1</O></UDim>
+<UDim2 name="v7"><XS>1</XS><XO>7</XO><YS>4</YS><YO>10</YO></UDim2>
+<Ray name="v8"><origin><X>1</X><Y>2</Y><Z>3</Z></origin><direction><X>4</X><Y>5</Y><Z>6</Z></direction></Ray>
+<Faces name="v9"><faces>1</faces></Faces>
+</Properties>
+<Item class="Folder" referent="R2">
+<Properties>
+<string name="Name">Child</string>
+<BinaryString name="v1">cmF3/wE=</BinaryString>
+<Axes name="v10"><axes>2</axes></Axes>
+<int name="v11">21</int>
+<Color3 name="v12"><R>0</R><G>1</G><B>0</B></Color3>
+<Vector2 name="v13"><X>2</X><Y>5</Y></Vector2>
+<Vector3 name="v14"><X>2</X><Y>5</Y><Z>8</Z></Vector3>
+<CoordinateFrame name="v16"><X>2</X><Y>5</Y><Z>8</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>0</R11><R12>-1</R12><R20>0</R20><R21>1</R21><R22>0</R22></CoordinateFrame>
+<token name="v18">1</token>
+<Ref name="v19">null</Ref>
+<bool name="v2">true</bool>
+<Vector3int16 name="v20"><X>4</X><Y>-5</Y><Z>6</Z></Vector3int16>
+<NumberSequence name="v21">0 1 0.25 1 2 0.5 </NumberSequence>
+<ColorSequence name="v22">0 1 0 0 0 1 0 1 0 0 </ColorSequence>
+<NumberRange name="v23">3 4 </NumberRange>
+<Rect2D name="v24"><min><X>2</X><Y>5</Y></min><max><X>8</X><Y>11</Y></max></Rect2D>
+<PhysicalProperties name="v25"><CustomPhysics>true</CustomPhysics><Density>1</Density><Friction>2</Friction><Elasticity>3</Elasticity><FrictionWeight>4</FrictionWeight><ElasticityWeight>5</ElasticityWeight><AcousticAbsorption>1</AcousticAbsorption></PhysicalProperties>
+<Color3uint8 name="v26">132360</Color3uint8>
+<int64 name="v27">-9223372036854775808</int64>
+<BinaryString name="v28">c2hhcmVkAGRhdGE=</BinaryString>
+<int name="v3">0</int>
+<OptionalCoordinateFrame name="v30"><CFrame><X>2</X><Y>5</Y><Z>8</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
+<UniqueId name="v31">00000000000000090000000800000007</UniqueId>
+<Font name="v32"><Family><url>family</url></Family><Weight>400</Weight><Style>Normal</Style></Font>
+<SecurityCapabilities name="v33">18446744073709551615</SecurityCapabilities>
+<Content name="v34"><object>R1</object></Content>
+<float name="v4">-2.5</float>
+<double name="v5">-2.75</double>
+<UDim name="v6"><S>1</S><O>2</O></UDim>
+<UDim2 name="v7"><XS>2</XS><XO>8</XO><YS>5</YS><YO>11</YO></UDim2>
+<Ray name="v8"><origin><X>1</X><Y>2</Y><Z>3</Z></origin><direction><X>4</X><Y>5</Y><Z>6</Z></direction></Ray>
+<Faces name="v9"><faces>32</faces></Faces>
+</Properties>
+</Item>
+</Item>
+<Item class="Folder" referent="R3">
+<Properties>
+<string name="Name">Last</string>
+<BinaryString name="v1">cmF3/wI=</BinaryString>
+<Axes name="v10"><axes>7</axes></Axes>
+<int name="v11">194</int>
+<Color3 name="v12"><R>0.5</R><G>0.5</G><B>0.5</B></Color3>
+<Vector2 name="v13"><X>3</X><Y>6</Y></Vector2>
+<Vector3 name="v14"><X>3</X><Y>6</Y><Z>9</Z></Vector3>
+<CoordinateFrame name="v16"><X>3</X><Y>6</Y><Z>9</Z><R00>1</R00><R01>2</R01><R02>3</R02><R10>4</R10><R11>5</R11><R12>6</R12><R20>7</R20><R21>8</R21><R22>9</R22></CoordinateFrame>
+<token name="v18">4294967295</token>
+<Ref name="v19">R1</Ref>
+<bool name="v2">true</bool>
+<Vector3int16 name="v20"><X>7</X><Y>8</Y><Z>-9</Z></Vector3int16>
+<NumberSequence name="v21">0 1 0.25 1 2 0.5 </NumberSequence>
+<ColorSequence name="v22">0 1 0 0 0 1 0 1 0 0 </ColorSequence>
+<NumberRange name="v23">5 6 </NumberRange>
+<Rect2D name="v24"><min><X>3</X><Y>6</Y></min><max><X>9</X><Y>12</Y></max></Rect2D>
+<PhysicalProperties name="v25"><CustomPhysics>true</CustomPhysics><Density>6</Density><Friction>7</Friction><Elasticity>8</Elasticity><FrictionWeight>9</FrictionWeight><ElasticityWeight>10</ElasticityWeight><AcousticAbsorption>11</AcousticAbsorption></PhysicalProperties>
+<Color3uint8 name="v26">198153</Color3uint8>
+<int64 name="v27">9223372036854775807</int64>
+<BinaryString name="v28">c2hhcmVkAGRhdGE=</BinaryString>
+<int name="v3">2147483647</int>
+<OptionalCoordinateFrame name="v30"><CFrame><X>3</X><Y>6</Y><Z>9</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
+<UniqueId name="v31">00000000000000090000000800000007</UniqueId>
+<Font name="v32"><Family><url>family</url></Family><Weight>400</Weight><Style>Normal</Style></Font>
+<SecurityCapabilities name="v33">9223372036854775808</SecurityCapabilities>
+<Content name="v34"><null></null></Content>
+<float name="v4">0</float>
+<double name="v5">4</double>
+<UDim name="v6"><S>2</S><O>3</O></UDim>
+<UDim2 name="v7"><XS>3</XS><XO>9</XO><YS>6</YS><YO>12</YO></UDim2>
+<Ray name="v8"><origin><X>1</X><Y>2</Y><Z>3</Z></origin><direction><X>4</X><Y>5</Y><Z>6</Z></direction></Ray>
+<Faces name="v9"><faces>63</faces></Faces>
+</Properties>
+</Item>
+</pinky>

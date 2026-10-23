@@ -6,3 +6,5 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+place_reader = { path = "../place_reader" }
+project_writer = { path = "../project_writer" }

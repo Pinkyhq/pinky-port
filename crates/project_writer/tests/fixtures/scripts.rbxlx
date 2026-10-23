@@ -1,0 +1,15 @@
+<roblox version="4">
+<Item class="Folder" referent="a"><Properties><string name="Name">World</string></Properties>
+<Item class="Folder" referent="b"><Properties><string name="Name">Logic</string></Properties>
+<Item class="Script" referent="c"><Properties><string name="Name">Start</string><ProtectedString name="Source"><![CDATA[print("hello")
+return 1 < 2
+]]></ProtectedString></Properties></Item>
+<Item class="LocalScript" referent="d"><Properties><string name="Name">Start</string><ProtectedString name="Source"><![CDATA[local player = "creator"
+return player
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="e"><Properties><string name="Name">Start</string><ProtectedString name="Source"><![CDATA[return { ready = true }
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="f"><Properties><string name="Name">Start</string><ProtectedString name="Source"><![CDATA[return 2
+]]></ProtectedString></Properties></Item>
+</Item></Item>
+</roblox>

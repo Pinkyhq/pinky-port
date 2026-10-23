@@ -1,0 +1,36 @@
+<pinky version="1" era="e1">
+<Item class="Folder" referent="R1">
+<Properties>
+<string name="Name">World</string>
+</Properties>
+<Item class="Folder" referent="R2">
+<Properties>
+<string name="Name">Logic</string>
+</Properties>
+<Item class="Script" referent="R3">
+<Properties>
+<string name="Name">Start</string>
+<ProtectedString name="Source" file="scripts/World/Logic/Start.server.lua"/>
+</Properties>
+</Item>
+<Item class="LocalScript" referent="R4">
+<Properties>
+<string name="Name">Start</string>
+<ProtectedString name="Source" file="scripts/World/Logic/Start.client.lua"/>
+</Properties>
+</Item>
+<Item class="ModuleScript" referent="R5">
+<Properties>
+<string name="Name">Start</string>
+<ProtectedString name="Source" file="scripts/World/Logic/Start.lua"/>
+</Properties>
+</Item>
+<Item class="ModuleScript" referent="R6">
+<Properties>
+<string name="Name">Start</string>
+<ProtectedString name="Source" file="scripts/World/Logic/Start (2).lua"/>
+</Properties>
+</Item>
+</Item>
+</Item>
+</pinky>
