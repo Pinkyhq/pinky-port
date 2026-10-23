@@ -5,7 +5,18 @@ version = 4
 [[package]]
 name = "pinky-port"
 version = "0.1.0"
+dependencies = [
+ "place_reader",
+ "project_writer",
+]
 
 [[package]]
 name = "place_reader"
 version = "0.1.0"
+
+[[package]]
+name = "project_writer"
+version = "0.1.0"
+dependencies = [
+ "place_reader",
+]

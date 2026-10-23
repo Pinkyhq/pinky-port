@@ -10,3 +10,24 @@ fallible allocation and iterative traversal.
 
 Copyright (c) 2018-2025 The Rojo Developers.
 The MIT license for this code is reproduced in LICENSES/rbx-dom-MIT.txt.
+
+crates/project_writer/src/xml.rs derives from rbx_xml/src/serializer.rs,
+serializer_core.rs, and these rbx_xml/src/types files at the same commit:
+attributes.rs, axes.rs, binary_string.rs, bool.rs, cframe.rs,
+color_sequence.rs, colors.rs, content.rs, enumeration.rs, faces.rs,
+font.rs, material_colors.rs, mod.rs, net_asset_ref.rs, number_range.rs,
+number_sequence.rs, numbers.rs, optional_cframe.rs, physical_properties.rs,
+ray.rs, rect.rs, referent.rs, security_capabilities.rs, shared_string.rs,
+strings.rs, tags.rs, udims.rs, unique_id.rs, and vectors.rs.
+The binary tag and material-color encodings also derive from
+rbx_types/src/tags.rs and material_colors.rs.
+
+crates/project_writer/src/attributes.rs derives from
+rbx_types/src/attributes/writer.rs and type_id.rs at the same commit.
+
+The writer removes reflection and outside dependencies, preserves properties,
+uses iterative tree traversal and bounded fallible buffers, numbers referents
+in tree traversal order, emits the Pinky root and external script files,
+writes shared data inline, and uses Rust's default floating-point formatting.
+Content object references and standalone EnumItem values have explicit XML
+forms. The same copyright and MIT license above apply to these adaptations.

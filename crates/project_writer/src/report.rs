@@ -1,0 +1,156 @@
+use crate::{
+    Error, Layout, Options, Script, VERSION,
+    assets::{Asset, locations},
+    bounded::{Budget, Buf, escaped},
+    scripts::Analysis,
+};
+use place_reader::Tree;
+
+fn rigs(b: &mut Buf<'_>, tree: &Tree, layout: &Layout) -> Result<(), Error> {
+    const SIX: [&str; 6] = [
+        "Head",
+        "Torso",
+        "Left Arm",
+        "Right Arm",
+        "Left Leg",
+        "Right Leg",
+    ];
+    const FIFTEEN: [&str; 15] = [
+        "Head",
+        "UpperTorso",
+        "LowerTorso",
+        "LeftUpperArm",
+        "LeftLowerArm",
+        "LeftHand",
+        "RightUpperArm",
+        "RightLowerArm",
+        "RightHand",
+        "LeftUpperLeg",
+        "LeftLowerLeg",
+        "LeftFoot",
+        "RightUpperLeg",
+        "RightLowerLeg",
+        "RightFoot",
+    ];
+    for &id in &layout.order {
+        let i = tree.get(id).ok_or(Error("invalid object"))?;
+        if i.class != "Model"
+            || !i
+                .children
+                .iter()
+                .any(|&id| tree.get(id).is_some_and(|i| i.class == "Humanoid"))
+        {
+            continue;
+        }
+        for (names, kind) in [
+            (SIX.as_slice(), "six-part"),
+            (FIFTEEN.as_slice(), "fifteen-part"),
+        ] {
+            if names.iter().all(|name| {
+                i.children.iter().any(|&id| {
+                    tree.get(id).is_some_and(|i| {
+                        i.name == *name
+                            && matches!(
+                                i.class.as_str(),
+                                "Part"
+                                    | "MeshPart"
+                                    | "UnionOperation"
+                                    | "WedgePart"
+                                    | "CornerWedgePart"
+                                    | "TrussPart"
+                            )
+                    })
+                })
+            }) {
+                b.display(format_args!("{kind}: "))?;
+                b.text(layout.paths.get(id).ok_or(Error("invalid path"))?)?;
+                b.text("\n")?;
+            }
+        }
+    }
+    Ok(())
+}
+pub(crate) fn render(
+    tree: &Tree,
+    layout: &Layout,
+    scripts: &[Script<'_>],
+    analysis: &Analysis<'_>,
+    assets: &[Asset],
+    options: &Options,
+    cx: &Budget,
+) -> Result<String, Error> {
+    let mut b = Buf::new(cx);
+    b.display(format_args!(
+        "Summary\nObjects: {}\nScripts: {}\nAssets: {}\n",
+        layout.order.len(),
+        scripts.len(),
+        assets.len()
+    ))?;
+    for status in ["builtin", "supplied", "skipped", "needs-file", "in-script"] {
+        b.display(format_args!(
+            "  {status}: {}\n",
+            assets.iter().filter(|a| a.status == status).count()
+        ))?;
+    }
+    for (title, status) in [
+        ("Assets needing a decision", "needs-file"),
+        ("Built-in content used", "builtin"),
+    ] {
+        b.display(format_args!("\n{title}\n"))?;
+        for a in assets.iter().filter(|a| a.status == status) {
+            escaped(&mut b, &a.id)?;
+            b.display(format_args!(" ({}) — ", a.kind))?;
+            locations(&mut b, a)?;
+            b.text("\n")?;
+        }
+    }
+    b.text("\nRecognised character rigs\n")?;
+    rigs(&mut b, tree, layout)?;
+    b.text("\nPackages\n")?;
+    for &id in &layout.order {
+        if tree.get(id).is_some_and(|i| i.class == "PackageLink") {
+            b.text(layout.paths.get(id).ok_or(Error("invalid path"))?)?;
+            b.text("\n")?;
+        }
+    }
+    for (title, syntax) in [
+        ("Scripts using newer syntax", true),
+        ("Scripts to review", false),
+    ] {
+        b.display(format_args!("\n{title}\n"))?;
+        for f in analysis.findings.iter().filter(|f| f.syntax == syntax) {
+            escaped(
+                &mut b,
+                &scripts.get(f.script).ok_or(Error("invalid script"))?.file,
+            )?;
+            b.display(format_args!(":{}: {}\n", f.line, f.reason))?;
+        }
+    }
+    b.text("\nCreator confirmation and choices\n")?;
+    b.text(if options.confirm_rights {
+        "The creator confirmed they own the content or have the rights to it.\n"
+    } else {
+        "Rights have not been confirmed. No project has been written.\n"
+    })?;
+    b.display(format_args!("Skip all: {}\n", options.skip_all))?;
+    for id in &options.skips {
+        b.text("Requested skip: ")?;
+        escaped(&mut b, id)?;
+        b.text("\n")?;
+    }
+    for a in assets
+        .iter()
+        .filter(|a| matches!(a.status, "supplied" | "skipped"))
+    {
+        escaped(&mut b, &a.id)?;
+        b.display(format_args!(": {}", a.status))?;
+        if !a.file.is_empty() {
+            b.text(" -> ")?;
+            escaped(&mut b, &a.file)?;
+        }
+        b.text("\n")?;
+    }
+    b.text("\nScript scans are advice, not a guarantee that code is safe or compatible.\nScript asset candidates are decimal runs of at least six digits, numeric require arguments, or explicit asset addresses.\n")?;
+    b.display(format_args!("\nTool version\npinky-port {VERSION}\n"))?;
+    b.string()
+}
