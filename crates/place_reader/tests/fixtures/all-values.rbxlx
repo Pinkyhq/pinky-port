@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding='UTF-8'?>
+<roblox version='4'>
+  <!-- Values are deliberately independent of class schemas. -->
+  <?fixture accepted?>
+  <Meta name="Creator">fixture</Meta>
+  <External>null</External>
+  <Item class="Folder" referent="first">
+    <Properties>
+      <string name="Name">First</string>
+      <string name="Text">a&amp;&lt;&gt;&quot;&apos;&#65;&#x1f642;<![CDATA[<raw>&]]></string>
+      <ProtectedString name="Source"><![CDATA[return 1 < 2]]></ProtectedString>
+      <BinaryString name="Bytes">AP+A</BinaryString>
+      <bool name="Bool">true</bool>
+      <int name="Int">-123</int>
+      <int64 name="Int64">-9223372036854775808</int64>
+      <float name="Float">1.25</float>
+      <double name="Double">-2.75</double>
+      <float name="Infinity">INF</float>
+      <double name="NaN">NAN</double>
+      <token name="Enum">4294967295</token>
+      <SecurityCapabilities name="Capabilities">18446744073709551615</SecurityCapabilities>
+      <UniqueId name="Id">00000000000000090000000800000007</UniqueId>
+      <Axes name="Axes"><axes>7</axes></Axes>
+      <Faces name="Faces"><faces>63</faces></Faces>
+      <Vector2 name="Vector2"><X>1</X><Y>2</Y></Vector2>
+      <Vector3 name="Vector3"><X>1</X><Y>2</Y><Z>3</Z></Vector3>
+      <Vector2int16 name="Vector2int16"><X>-1</X><Y>2</Y></Vector2int16>
+      <Vector3int16 name="Vector3int16"><X>-1</X><Y>2</Y><Z>-3</Z></Vector3int16>
+      <UDim name="UDim"><S>0.5</S><O>-7</O></UDim>
+      <UDim2 name="UDim2"><XS>0.5</XS><XO>-7</XO><YS>1</YS><YO>8</YO></UDim2>
+      <Color3 name="Color"><R>0.5</R><G>1</G><B>0</B></Color3>
+      <Color3 name="PackedColor">16711680</Color3>
+      <Color3uint8 name="ColorBytes">66051</Color3uint8>
+      <CoordinateFrame name="Frame">
+        <X>1</X><Y>2</Y><Z>3</Z><R00>1</R00><R01>0</R01><R02>0</R02>
+        <R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22>
+      </CoordinateFrame>
+      <OptionalCoordinateFrame name="Optional">
+        <CFrame><X>1</X><Y>2</Y><Z>3</Z><R00>1</R00><R01>0</R01><R02>0</R02>
+          <R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame>
+      </OptionalCoordinateFrame>
+      <OptionalCoordinateFrame name="Absent"/>
+      <Ray name="Ray"><origin><X>1</X><Y>2</Y><Z>3</Z></origin><direction><X>4</X><Y>5</Y><Z>6</Z></direction></Ray>
+      <Rect2D name="Rect"><min><X>1</X><Y>2</Y></min><max><X>3</X><Y>4</Y></max></Rect2D>
+      <NumberRange name="Range">-1 2</NumberRange>
+      <NumberSequence name="Numbers">0 1 0.25 1 2 0.5</NumberSequence>
+      <ColorSequence name="Colors">0 1 0 0 0 1 0 1 0 0</ColorSequence>
+      <PhysicalProperties name="Physics"><CustomPhysics>true</CustomPhysics><Density>1</Density><Friction>2</Friction><Elasticity>3</Elasticity><FrictionWeight>4</FrictionWeight><ElasticityWeight>5</ElasticityWeight><AcousticAbsorption>6</AcousticAbsorption></PhysicalProperties>
+      <PhysicalProperties name="DefaultPhysics"><CustomPhysics>false</CustomPhysics></PhysicalProperties>
+      <Content name="Content"><uri>asset://one</uri></Content>
+      <Content name="NoContent"><null/></Content>
+      <ContentId name="ContentId"><url>asset://two</url></ContentId>
+      <ContentId name="NoContentId"><null/></ContentId>
+      <Font name="Font"><Family><url>family</url></Family><Weight>700</Weight><Style>Italic</Style><CachedFaceId><url>cached</url></CachedFaceId></Font>
+      <Font name="DefaultFont"/>
+      <Ref name="Later">last</Ref>
+      <Ref name="Null">null</Ref>
+      <SharedString name="Shared">hash</SharedString>
+      <NetAssetRef name="NetAsset">hash</NetAssetRef>
+      <FutureType name="Unknown"><Nested>ignored</Nested></FutureType>
+    </Properties>
+    <Item class="Folder" referent="child"><Properties><string name="Name">Child</string></Properties></Item>
+  </Item>
+  <Item class="Folder" referent="last"><Properties><string name="Name">Last</string><UniqueId name="Id">00000000000000090000000800000007</UniqueId></Properties></Item>
+  <SharedStrings><SharedString md5="hash">c2hhcmVkAGRhdGE=</SharedString></SharedStrings>
+</roblox>
