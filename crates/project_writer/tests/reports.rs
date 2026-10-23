@@ -114,6 +114,22 @@ fn review_list_contains_every_requested_api_and_obfuscation_sign() {
         .unwrap()
         .0;
     assert!(review.trim().is_empty());
+    let mut source = String::from("-- ");
+    source.push_str(&"=".repeat(2001));
+    source.push_str("\n--[[ ");
+    source.push_str(&"\\".repeat(21));
+    source.push_str(" ]]\nlocal z = 1 -- ");
+    source.push_str(&"\\".repeat(21));
+    source.push('\n');
+    let r = report(&source);
+    let review = r
+        .split_once("Scripts to review\n")
+        .unwrap()
+        .1
+        .split_once("Creator confirmation")
+        .unwrap()
+        .0;
+    assert!(review.trim().is_empty(), "{review}");
 }
 #[test]
 fn rigs_packages_confirmation_and_written_report() {

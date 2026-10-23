@@ -1,6 +1,6 @@
 use crate::{
     Error, Script,
-    bounded::{Budget, add},
+    bounded::{Budget, Buf, add},
 };
 
 #[derive(Debug)]
@@ -64,7 +64,8 @@ fn lines(s: &[u8]) -> usize {
         })
         .count()
 }
-fn lex<'a>(source: &'a [u8], cx: &Budget) -> Result<Vec<Token<'a>>, Error> {
+/// Also writes the source to `code` with comments removed and their line breaks kept.
+fn lex<'a>(source: &'a [u8], cx: &Budget, code: &mut Buf<'_>) -> Result<Vec<Token<'a>>, Error> {
     let mut out = Vec::new();
     let mut rest = source;
     let mut line = 1usize;
@@ -142,6 +143,13 @@ fn lex<'a>(source: &'a [u8], cx: &Budget) -> Result<Vec<Token<'a>>, Error> {
         if let Some(kind) = kind {
             cx.push(&mut out, Token { text, line, kind })?;
         }
+        if kind.is_none() && rest.starts_with(b"--") {
+            for &b in text.iter().filter(|b| matches!(b, b'\r' | b'\n')) {
+                code.bytes(&[b])?;
+            }
+        } else {
+            code.bytes(text)?;
+        }
         // CRLF counts once even when whitespace is consumed one byte at a time.
         let extra = lines(text).saturating_sub(usize::from(
             text.last() == Some(&b'\r') && tail.first() == Some(&b'\n'),
@@ -218,8 +226,9 @@ pub(crate) fn analyze<'a>(scripts: &[Script<'a>], cx: &Budget) -> Result<Analysi
         ids: Vec::new(),
     };
     for (script, s) in scripts.iter().enumerate() {
-        let tokens = lex(s.source, cx)?;
-        for (line, raw) in s.source.split(|&b| b == b'\n').enumerate() {
+        let mut code = Buf::new(cx);
+        let tokens = lex(s.source, cx, &mut code)?;
+        for (line, raw) in code.data.split(|&b| b == b'\n').enumerate() {
             let chars = std::str::from_utf8(raw).map_or(raw.len(), |s| s.chars().count());
             if chars > 2000 {
                 push(
