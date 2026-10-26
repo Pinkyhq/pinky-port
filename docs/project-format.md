@@ -1,0 +1,67 @@
+# The project folder
+
+```
+my-project/
+  place.xml
+  scripts/      only when the game has scripts
+  assets/       only when you supplied files
+  assets.tsv
+  report.txt
+```
+
+## place.xml
+
+The whole map as XML, rooted at `<pinky version="1" era="e1">`.
+
+* Items nest their children, and property names are kept exactly as found, including names the tool does not know.
+  A value type the reader cannot read is dropped and cannot come back.
+* Referents are `R1`, `R2` and so on, numbered depth first in tree order, so the same file always gives the same
+  output.
+* Shared strings and network asset blobs are written inline as `BinaryString` base64. There are no metadata or
+  shared-string sections.
+* Content addresses use a `url` child; Content references to objects use an `object` child holding a referent.
+* A standalone EnumItem value uses `Type` and `Value` children.
+* Attributes, tags and material colours keep their binary encodings inside a `BinaryString`.
+* XML control characters that cannot be represented are refused.
+
+## scripts/
+
+Each Script, LocalScript and ModuleScript is a file in folders that follow its ancestors' names:
+
+* `.server.lua` for a Script, `.client.lua` for a LocalScript, `.lua` for a ModuleScript.
+* The source is written byte for byte.
+* Characters that are unsafe in file names and reserved device names are replaced. Names are shortened to 100 UTF-8
+  bytes without splitting a character.
+* Names that collide, including names differing only in case, get numbered suffixes (`Start (2).lua`). The suffix
+  and extension are added after shortening.
+
+## assets.tsv
+
+A tab-separated list with the columns `id`, `kind`, `file`, `where` and `status`:
+
+* One row per asset referenced by a property, naming at most 20 object paths that use it.
+* Assets found only inside scripts get their own rows (status `in-script`). Those are advice: script candidates are
+  runs of at least six digits, numeric `require` arguments and explicit asset addresses.
+* An asset used by properties of different kinds is classed as `other`.
+* Addresses that are not numbers are kept for you to review, and can be skipped.
+
+| Status | Meaning |
+|---|---|
+| `builtin` | ships with the engine; nothing to do |
+| `supplied` | you supplied the file; it is in `assets/` |
+| `skipped` | you chose to leave it without a file |
+| `needs-file` | still needs a file |
+| `in-script` | found only inside a script |
+
+## report.txt
+
+* Counts of objects, scripts and assets.
+* Unresolved and built-in content.
+* Character rigs found: the six-part and the fifteen-part body.
+* PackageLink objects.
+* Script syntax newer than the engine's Lua 5.1, found by a tokenizer that skips comments and strings.
+* Code worth a second look, such as numeric `require` calls and asset numbers in scripts. These checks are advice
+  and cannot prove that code is safe or will work.
+* The choices you made and the tool's version.
+
+Control characters and text-direction characters in the report are escaped, so names cannot disguise themselves.
