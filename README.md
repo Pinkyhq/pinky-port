@@ -92,5 +92,5 @@ size. [NOTICE](NOTICE) lists exactly which files come from rbx-dom and at which 
 
 ## Licence
 
-Copyright 2026 steve-anus. pinky-port is licensed under the Apache License 2.0; see [LICENSE](LICENSE). The parts
+Copyright 2026 The Pinky Authors. pinky-port is licensed under the Apache License 2.0; see [LICENSE](LICENSE). The parts
 adapted from rbx-dom remain under their MIT licence as described above.
