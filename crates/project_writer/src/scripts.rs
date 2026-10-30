@@ -10,9 +10,18 @@ pub(crate) struct Finding {
     pub reason: &'static str,
     pub syntax: bool,
 }
+/// A player-side script setting a character's walk speed or jump power; `value` is the number when it is a
+/// plain number.
+pub(crate) struct Movement<'a> {
+    pub script: usize,
+    pub line: usize,
+    pub property: &'static str,
+    pub value: Option<&'a str>,
+}
 pub(crate) struct Analysis<'a> {
     pub findings: Vec<Finding>,
     pub ids: Vec<(usize, &'a str)>,
+    pub movement: Vec<Movement<'a>>,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -198,6 +207,26 @@ fn review_reason(text: &[u8]) -> Option<&'static str> {
         _ => None,
     }
 }
+fn movement_property(text: &[u8]) -> Option<&'static str> {
+    match text {
+        b"WalkSpeed" => Some("WalkSpeed"),
+        b"JumpPower" => Some("JumpPower"),
+        _ => None,
+    }
+}
+/// The property set and the index of the token after `=`, for `x.WalkSpeed = ` and `x["WalkSpeed"] = `.
+fn movement_assignment(tokens: &[Token<'_>], n: usize) -> Option<(&'static str, usize)> {
+    let t = tokens.get(n)?;
+    let prev = text(tokens, n.checked_sub(1)?);
+    let (property, equals) = if t.kind == Kind::Word && prev == b"." {
+        (movement_property(t.text)?, n.checked_add(1)?)
+    } else if prev == b"[" && text(tokens, n.checked_add(1)?) == b"]" {
+        (movement_property(literal(t)?)?, n.checked_add(2)?)
+    } else {
+        return None;
+    };
+    (text(tokens, equals) == b"=").then_some((property, equals.checked_add(1)?))
+}
 fn identifier(t: Option<&Token<'_>>) -> bool {
     t.is_some_and(|t| t.kind == Kind::Word)
 }
@@ -224,10 +253,12 @@ pub(crate) fn analyze<'a>(scripts: &[Script<'a>], cx: &Budget) -> Result<Analysi
     let mut out = Analysis {
         findings: Vec::new(),
         ids: Vec::new(),
+        movement: Vec::new(),
     };
     for (script, s) in scripts.iter().enumerate() {
         let mut code = Buf::new(cx);
         let tokens = lex(s.source, cx, &mut code)?;
+        let player_side = !s.file.ends_with(".server.lua");
         for (line, raw) in code.data.split(|&b| b == b'\n').enumerate() {
             let chars = std::str::from_utf8(raw).map_or(raw.len(), |s| s.chars().count());
             if chars > 2000 {
@@ -259,6 +290,37 @@ pub(crate) fn analyze<'a>(scripts: &[Script<'a>], cx: &Budget) -> Result<Analysi
                 .checked_sub(1)
                 .map_or(b"".as_slice(), |n| text(&tokens, n));
             let member = matches!(prev, b"." | b":");
+            if player_side && let Some((property, v)) = movement_assignment(&tokens, n) {
+                let value = tokens
+                    .get(v)
+                    .filter(|v| v.kind == Kind::Number)
+                    .filter(|_| {
+                        !matches!(
+                            text(&tokens, v.saturating_add(1)),
+                            b"+" | b"-"
+                                | b"*"
+                                | b"/"
+                                | b"%"
+                                | b"^"
+                                | b".."
+                                | b"("
+                                | b"["
+                                | b"."
+                                | b":"
+                        )
+                    })
+                    .and_then(|v| std::str::from_utf8(v.text).ok())
+                    .filter(|v| v.parse::<f64>().is_ok_and(f64::is_finite));
+                cx.push(
+                    &mut out.movement,
+                    Movement {
+                        script,
+                        line: t.line,
+                        property,
+                        value,
+                    },
+                )?;
+            }
             if t.kind == Kind::Backtick {
                 push(&mut out, cx, script, t.line, "backtick string", true)?;
             }

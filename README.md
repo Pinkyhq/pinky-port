@@ -13,8 +13,8 @@ pinky-port is not affiliated with or endorsed by Roblox Corporation. Roblox is a
 * Writes every Script, LocalScript and ModuleScript out byte for byte. It never runs, changes or translates them.
 * Lists every asset the game refers to (images, sounds, meshes, animations), so you can supply the files you have
   or mark the ones you will skip.
-* Writes a report: what was found, what still needs a file, character rigs, newer script syntax, and code worth a
-  second look.
+* Writes a report: what was found, what still needs a file, character rigs, suggested walk speed and jump power
+  limits, newer script syntax, and code worth a second look.
 
 It never connects to the internet, never runs other programs and never sends anything anywhere.
 
