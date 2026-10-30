@@ -215,3 +215,60 @@ fn review_handles_literal_api_names_and_long_service_strings() {
     assert!(r.contains("code.server.lua:1: loadstring"));
     assert!(r.contains("code.server.lua:2: HttpService"));
 }
+fn movement_report(class: &str, source: &str) -> String {
+    let mut t = tree();
+    script(&mut t, 0, class, "code", source);
+    let options = Options::default();
+    prepare(&t, &options, &Limits::default()).unwrap().report
+}
+#[test]
+fn player_scripts_setting_movement_give_the_suggested_limits() {
+    let r = movement_report(
+        "LocalScript",
+        "local h = script.Parent.Humanoid\nh.WalkSpeed = 23\nh[\"JumpPower\"] = 100;\nh.WalkSpeed = 20\n",
+    );
+    assert!(r.contains("scripts/code.client.lua:2: WalkSpeed = 23\n"), "{r}");
+    assert!(r.contains("scripts/code.client.lua:3: JumpPower = 100\n"), "{r}");
+    assert!(r.contains("scripts/code.client.lua:4: WalkSpeed = 20\n"), "{r}");
+    assert!(r.contains("Suggested walk speed limit: 23\n"), "{r}");
+    assert!(r.contains("Suggested jump power limit: 100\n"), "{r}");
+}
+#[test]
+fn movement_values_the_scan_cannot_read_are_listed_for_checking() {
+    let r = movement_report(
+        "ModuleScript",
+        "h.WalkSpeed = Constants.Speed\nh.WalkSpeed = 8 * 4\nh.JumpPower = 0x40\nh.WalkSpeed = 10\n",
+    );
+    for line in 1..=2 {
+        assert!(
+            r.contains(&format!(
+                "scripts/code.lua:{line}: WalkSpeed = a value the scan cannot read\n"
+            )),
+            "{r}"
+        );
+    }
+    assert!(r.contains("scripts/code.lua:3: JumpPower = a value the scan cannot read\n"), "{r}");
+    assert!(r.contains("scripts/code.lua:4: WalkSpeed = 10\n"), "{r}");
+    assert!(
+        r.contains("Suggested walk speed limit: the default (16), as no larger number was found\n"),
+        "{r}"
+    );
+    assert!(
+        r.contains("Suggested jump power limit: the default (50), as no larger number was found\n"),
+        "{r}"
+    );
+}
+#[test]
+fn server_scripts_comparisons_and_comments_set_no_movement() {
+    for (class, code) in [
+        ("Script", "h.WalkSpeed = 40\n"),
+        ("LocalScript", "if h.WalkSpeed == 40 then end\n"),
+        ("LocalScript", "-- h.WalkSpeed = 40\n"),
+        ("LocalScript", "local s = 'h.WalkSpeed = 40'\n"),
+        ("LocalScript", "WalkSpeed = 40\n"),
+    ] {
+        let r = movement_report(class, code);
+        assert!(!r.contains("WalkSpeed = 40"), "{code}: {r}");
+        assert!(r.contains("Suggested walk speed limit: the default (16)"), "{code}: {r}");
+    }
+}

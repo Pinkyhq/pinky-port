@@ -113,6 +113,38 @@ pub(crate) fn render(
             b.text("\n")?;
         }
     }
+    b.text("\nMovement set by player scripts\nA character moves at these values only up to the game's limits: walk speed 16 and jump power 50 unless\nthe game sets higher ones. Values set by server scripts have no limit. Check the lines whose value the scan\ncannot read: a larger value there needs a larger limit.\n")?;
+    for m in &analysis.movement {
+        escaped(
+            &mut b,
+            &scripts.get(m.script).ok_or(Error("invalid script"))?.file,
+        )?;
+        b.display(format_args!(":{}: {} = ", m.line, m.property))?;
+        b.text(m.value.unwrap_or("a value the scan cannot read"))?;
+        b.text("\n")?;
+    }
+    for (property, name, default) in [
+        ("WalkSpeed", "walk speed", 16.0),
+        ("JumpPower", "jump power", 50.0),
+    ] {
+        let largest = analysis
+            .movement
+            .iter()
+            .filter(|m| m.property == property)
+            .filter_map(|m| Some((m.value?, m.value?.parse::<f64>().ok()?)))
+            .fold(None, |best: Option<(&str, f64)>, v| match best {
+                Some(b) if b.1 >= v.1 => Some(b),
+                _ => Some(v),
+            });
+        match largest {
+            Some((text, value)) if value > default => {
+                b.display(format_args!("Suggested {name} limit: {text}\n"))?;
+            }
+            _ => b.display(format_args!(
+                "Suggested {name} limit: the default ({default}), as no larger number was found\n"
+            ))?,
+        }
+    }
     for (title, syntax) in [
         ("Scripts using newer syntax", true),
         ("Scripts to review", false),

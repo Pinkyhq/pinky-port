@@ -59,6 +59,10 @@ A tab-separated list with the columns `id`, `kind`, `file`, `where` and `status`
 * Unresolved and built-in content.
 * Character rigs found: the six-part and the fifteen-part body.
 * PackageLink objects.
+* Walk speed and jump power set by scripts that can run on the player's computer (LocalScripts and ModuleScripts),
+  with a suggested limit for each: the largest plain number found, or the defaults (16 and 50). A character moves
+  at a value its player's computer sets only up to the game's limit. Values the scan cannot read, such as a
+  constant from another table, are listed for you to check.
 * Script syntax newer than the engine's Lua 5.1, found by a tokenizer that skips comments and strings.
 * Code worth a second look, such as numeric `require` calls and asset numbers in scripts. These checks are advice
   and cannot prove that code is safe or will work.
