@@ -315,6 +315,43 @@ fn value(
     Ok(())
 }
 
+/// The engine's Font items, by the face each stands for in files saved with FontFace: family, weight, style
+/// (0 Normal, 1 Italic). The families are those of Font.fromEnum in the platform's API reference; the weights follow
+/// the item names, as both sample games store them (Bold 700, Light 300, the rest 400).
+const FONT_ITEMS: [(&str, u16, u8, u32); 18] = [
+    ("LegacyArial", 400, 0, 0),
+    ("Arial", 400, 0, 1),
+    ("Arimo", 400, 0, 1),
+    ("Arial", 700, 0, 2),
+    ("Arimo", 700, 0, 2),
+    ("SourceSansPro", 400, 0, 3),
+    ("SourceSansPro", 700, 0, 4),
+    ("SourceSansPro", 300, 0, 5),
+    ("SourceSansPro", 400, 1, 6),
+    ("AccanthisADFStd", 400, 0, 7),
+    ("Guru", 400, 0, 8),
+    ("ComicNeueAngular", 400, 0, 9),
+    ("Inconsolata", 400, 0, 10),
+    ("HighwayGothic", 400, 0, 11),
+    ("Zekton", 400, 0, 12),
+    ("PressStart2P", 400, 0, 13),
+    ("Balthazar", 400, 0, 14),
+    ("RomanAntique", 400, 0, 15),
+];
+/// The Font item a FontFace stands for; none for a face the engine has no item for.
+fn font_item(font: &Font) -> Option<u32> {
+    let family = font
+        .family
+        .strip_prefix("rbxasset://fonts/families/")?
+        .strip_suffix(".json")?;
+    FONT_ITEMS
+        .iter()
+        .find(|(name, weight, style, _)| {
+            *name == family && *weight == font.weight && *style == font.style
+        })
+        .map(|item| item.3)
+}
+
 pub(crate) fn serialize(
     tree: &Tree,
     layout: &Layout,
@@ -367,6 +404,14 @@ pub(crate) fn serialize(
                 escape(&mut b, &scripts.get(n).ok_or(Error("invalid script"))?.file)?;
                 b.text("\"/>\n")?;
                 continue;
+            }
+            // A file saved with FontFace and no Font also gets the Font item that face stands for.
+            if name.as_str() == "FontFace"
+                && !i.properties.contains_key("Font")
+                && let Value::Font(font) = v
+                && let Some(item) = font_item(font)
+            {
+                b.display(format_args!("<token name=\"Font\">{item}</token>\n"))?;
             }
             let kind = kind(v);
             b.display(format_args!("<{kind} name=\""))?;

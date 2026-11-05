@@ -267,3 +267,67 @@ fn supplied_bytes_count_towards_the_total_output_limit() {
     assert!(p.write(&output).is_err());
     assert!(!output.exists());
 }
+#[test]
+fn a_font_face_also_gets_the_font_item_it_stands_for() {
+    let face = |family: &str, weight: u16, style: &str| {
+        format!(
+            "<Font name='FontFace'><Family><url>rbxasset://fonts/families/{family}.json</url></Family><Weight>{weight}</Weight><Style>{style}</Style></Font>"
+        )
+    };
+    let mut xml = String::from("<roblox version='4'>");
+    for (name, props) in [
+        ("Cartoon", face("ComicNeueAngular", 400, "Normal")),
+        ("Bold", face("SourceSansPro", 700, "Normal")),
+        ("Light", face("SourceSansPro", 300, "Normal")),
+        ("Italic", face("SourceSansPro", 400, "Italic")),
+        ("ArialBold", face("Arial", 700, "Normal")),
+        ("Legacy", face("LegacyArial", 400, "Normal")),
+        (
+            "Kept",
+            format!(
+                "<token name='Font'>3</token>{}",
+                face("ComicNeueAngular", 400, "Normal")
+            ),
+        ),
+        ("Newer", face("GothamSSm", 500, "Normal")),
+        ("Semibold", face("SourceSansPro", 600, "Normal")),
+        ("BoldCartoon", face("ComicNeueAngular", 700, "Normal")),
+    ] {
+        xml += &format!(
+            "<Item class='TextLabel'><Properties><string name='Name'>{name}</string>{props}</Properties></Item>"
+        );
+    }
+    xml += "</roblox>";
+    let tree = place_reader::read(xml.as_bytes(), &Limits::default()).unwrap();
+    let options = Options::default();
+    let project = prepare(&tree, &options, &Limits::default()).unwrap();
+    let out = std::str::from_utf8(&project.place_xml).unwrap();
+    let font = |name: &str| {
+        let marker = format!("<string name=\"Name\">{name}</string>");
+        let item = out.split(marker.as_str()).nth(1).unwrap();
+        let item = item.split("</Properties>").next().unwrap();
+        assert!(
+            item.contains("<Font name=\"FontFace\">"),
+            "{name} keeps its FontFace"
+        );
+        let tokens: Vec<_> = item.match_indices("<token name=\"Font\">").collect();
+        assert!(tokens.len() <= 1, "{name}");
+        item.split("<token name=\"Font\">")
+            .nth(1)
+            .map(|rest| rest.split('<').next().unwrap().to_owned())
+    };
+    for (name, item) in [
+        ("Cartoon", Some("9")),
+        ("Bold", Some("4")),
+        ("Light", Some("5")),
+        ("Italic", Some("6")),
+        ("ArialBold", Some("2")),
+        ("Legacy", Some("0")),
+        ("Kept", Some("3")),
+        ("Newer", None),
+        ("Semibold", None),
+        ("BoldCartoon", None),
+    ] {
+        assert_eq!(font(name).as_deref(), item, "{name}");
+    }
+}
