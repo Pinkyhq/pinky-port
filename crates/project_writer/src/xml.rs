@@ -99,8 +99,11 @@ fn reference(b: &mut Buf<'_>, r: Option<usize>, refs: &[usize]) -> Result<(), Er
 // Bytes that are plain text are written readably as `string`; anything else stays base64 in `BinaryString`.
 // The project reader decodes by the element's type, so both forms keep the bytes exactly.
 fn plain_text(bytes: &[u8]) -> bool {
-    std::str::from_utf8(bytes)
-        .is_ok_and(|text| text.chars().all(|c| (!c.is_control() || matches!(c, '\t' | '\n')) && !matches!(c, '\u{fffe}' | '\u{ffff}')))
+    std::str::from_utf8(bytes).is_ok_and(|text| {
+        text.chars().all(|c| {
+            (!c.is_control() || matches!(c, '\t' | '\n')) && !matches!(c, '\u{fffe}' | '\u{ffff}')
+        })
+    })
 }
 
 fn kind(v: &Value) -> &'static str {
@@ -158,7 +161,10 @@ fn value(
             if s.len() > limits.max_string_bytes {
                 return Err(Error("string size limit exceeded"));
             }
-            escape(b, std::str::from_utf8(s).map_err(|_| Error("invalid UTF-8"))?)?;
+            escape(
+                b,
+                std::str::from_utf8(s).map_err(|_| Error("invalid UTF-8"))?,
+            )?;
         }
         Value::BinaryString(s) | Value::SharedString(s) | Value::NetAssetRef(s) => {
             if s.len() > limits.max_string_bytes {

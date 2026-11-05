@@ -25,7 +25,9 @@ mod platform {
             return Err(Error("input must be a regular file, not a link or folder"));
         }
         let file = File::open(path).map_err(|_| Error("cannot open input file"))?;
-        let opened = file.metadata().map_err(|_| Error("cannot inspect input file"))?;
+        let opened = file
+            .metadata()
+            .map_err(|_| Error("cannot inspect input file"))?;
         if !opened.is_file() || opened.len() != named.len() {
             return Err(Error("input changed while it was opened"));
         }
@@ -35,7 +37,8 @@ mod platform {
     pub(super) fn output(path: &Path, _: &Budget) -> Result<PathBuf, Error> {
         match fs::symlink_metadata(path) {
             Ok(m) if m.file_type().is_dir() => {
-                let mut entries = fs::read_dir(path).map_err(|_| Error("cannot inspect output folder"))?;
+                let mut entries =
+                    fs::read_dir(path).map_err(|_| Error("cannot inspect output folder"))?;
                 if entries.next().is_some() {
                     return Err(Error("output folder is not empty"));
                 }
@@ -51,7 +54,11 @@ mod platform {
 
     pub(super) fn create(root: &Path, relative: &str, cx: &Budget) -> Result<File, Error> {
         let path = Path::new(relative);
-        if path.is_absolute() || path.components().any(|c| !matches!(c, Component::Normal(_))) {
+        if path.is_absolute()
+            || path
+                .components()
+                .any(|c| !matches!(c, Component::Normal(_)))
+        {
             return Err(Error("output path escapes project folder"));
         }
         let capacity = root
@@ -62,7 +69,9 @@ mod platform {
             .ok_or(Error("path size overflow"))?;
         cx.charge(capacity)?;
         let mut target = PathBuf::new();
-        target.try_reserve(capacity).map_err(|_| Error("allocation failed"))?;
+        target
+            .try_reserve(capacity)
+            .map_err(|_| Error("allocation failed"))?;
         target.push(root);
         let mut parts = path.components().peekable();
         loop {
@@ -80,7 +89,8 @@ mod platform {
             match fs::create_dir(&target) {
                 Ok(()) => {}
                 Err(e) if e.kind() == ErrorKind::AlreadyExists => {
-                    let m = fs::symlink_metadata(&target).map_err(|_| Error("cannot inspect script folder"))?;
+                    let m = fs::symlink_metadata(&target)
+                        .map_err(|_| Error("cannot inspect script folder"))?;
                     if !m.file_type().is_dir() {
                         return Err(Error("script folder is not a folder"));
                     }

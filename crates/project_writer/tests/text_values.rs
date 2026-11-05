@@ -9,9 +9,18 @@ fn byte_strings_are_readable_when_they_are_plain_text() {
 <BinaryString name="Tags">YQBi</BinaryString>
 </Properties></Item></roblox>"#;
     let tree = read(xml, &Limits::default()).unwrap();
-    let options = Options { confirm_rights: true, ..Options::default() };
+    let options = Options {
+        confirm_rights: true,
+        ..Options::default()
+    };
     let project = prepare(&tree, &options, &Limits::default()).unwrap();
     let text = String::from_utf8(project.place_xml.clone()).unwrap();
-    assert!(text.contains(r#"<string name="TimeOfDay">14:00:00</string>"#), "{text}");
-    assert!(text.contains(r#"<BinaryString name="Tags">YQBi</BinaryString>"#), "{text}");
+    assert!(
+        text.contains(r#"<string name="TimeOfDay">14:00:00</string>"#),
+        "{text}"
+    );
+    assert!(
+        text.contains(r#"<BinaryString name="Tags">YQBi</BinaryString>"#),
+        "{text}"
+    );
 }

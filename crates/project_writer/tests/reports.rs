@@ -227,9 +227,18 @@ fn player_scripts_setting_movement_give_the_suggested_limits() {
         "LocalScript",
         "local h = script.Parent.Humanoid\nh.WalkSpeed = 23\nh[\"JumpPower\"] = 100;\nh.WalkSpeed = 20\n",
     );
-    assert!(r.contains("scripts/code.client.lua:2: WalkSpeed = 23\n"), "{r}");
-    assert!(r.contains("scripts/code.client.lua:3: JumpPower = 100\n"), "{r}");
-    assert!(r.contains("scripts/code.client.lua:4: WalkSpeed = 20\n"), "{r}");
+    assert!(
+        r.contains("scripts/code.client.lua:2: WalkSpeed = 23\n"),
+        "{r}"
+    );
+    assert!(
+        r.contains("scripts/code.client.lua:3: JumpPower = 100\n"),
+        "{r}"
+    );
+    assert!(
+        r.contains("scripts/code.client.lua:4: WalkSpeed = 20\n"),
+        "{r}"
+    );
     assert!(r.contains("Suggested walk speed limit: 23\n"), "{r}");
     assert!(r.contains("Suggested jump power limit: 100\n"), "{r}");
 }
@@ -247,7 +256,10 @@ fn movement_values_the_scan_cannot_read_are_listed_for_checking() {
             "{r}"
         );
     }
-    assert!(r.contains("scripts/code.lua:3: JumpPower = a value the scan cannot read\n"), "{r}");
+    assert!(
+        r.contains("scripts/code.lua:3: JumpPower = a value the scan cannot read\n"),
+        "{r}"
+    );
     assert!(r.contains("scripts/code.lua:4: WalkSpeed = 10\n"), "{r}");
     assert!(
         r.contains("Suggested walk speed limit: the default (16), as no larger number was found\n"),
@@ -269,6 +281,9 @@ fn server_scripts_comparisons_and_comments_set_no_movement() {
     ] {
         let r = movement_report(class, code);
         assert!(!r.contains("WalkSpeed = 40"), "{code}: {r}");
-        assert!(r.contains("Suggested walk speed limit: the default (16)"), "{code}: {r}");
+        assert!(
+            r.contains("Suggested walk speed limit: the default (16)"),
+            "{code}: {r}"
+        );
     }
 }
