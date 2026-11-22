@@ -32,8 +32,6 @@ pub struct Options {
     pub skips: Vec<String>,
     pub skip_all: bool,
     pub confirm_rights: bool,
-    /// The game's own place number, written into the project for scripts that compare `game.PlaceId` with it.
-    pub place_id: Option<i32>,
 }
 #[derive(Debug)]
 pub struct Supply {
@@ -190,15 +188,7 @@ pub fn prepare<'a>(
         assets::collect(tree, &layout, &scripts, &findings, options, limits, &cx)?;
     let assets_tsv = assets::manifest(&assets, &cx)?;
     let report = report::render(tree, &layout, &scripts, &findings, &assets, options, &cx)?;
-    let place_xml = xml::serialize(
-        tree,
-        &layout,
-        &scripts,
-        &script_map,
-        options.place_id,
-        limits,
-        &cx,
-    )?;
+    let place_xml = xml::serialize(tree, &layout, &scripts, &script_map, limits, &cx)?;
     Ok(Project {
         place_xml,
         assets_tsv,

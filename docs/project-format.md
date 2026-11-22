@@ -11,8 +11,7 @@ my-project/
 
 ## place.xml
 
-The whole map as XML, rooted at `<pinky version="1" era="e1">`. With `--place-id`, the root also carries the game's own
-place number: `<pinky version="1" era="e1" place="192800">`.
+The whole map as XML, rooted at `<pinky version="1" era="e1">`.
 
 * Items nest their children, and property names are kept exactly as found, including names the tool does not know.
   A value type the reader cannot read is dropped and cannot come back.

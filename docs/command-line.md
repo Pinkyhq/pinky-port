@@ -1,7 +1,7 @@
 # Command line
 
 ```
-pinky-port <place file> <output folder> [--supply ID=FILE]... [--skip ID]... [--skip-all] [--place-id NUMBER] [--confirm-rights]
+pinky-port <place file> <output folder> [--supply ID=FILE]... [--skip ID]... [--skip-all] [--confirm-rights]
 ```
 
 | Option | What it does |
@@ -9,7 +9,6 @@ pinky-port <place file> <output folder> [--supply ID=FILE]... [--skip ID]... [--
 | `--supply ID=FILE` | Use `FILE` for asset number `ID`. It is copied into the project as `assets/ID.ext`. |
 | `--skip ID` | Leave asset `ID` without a file on purpose. The reference stays in the map; the report records the choice. |
 | `--skip-all` | Skip every asset you have not supplied. A supplied file still wins over `--skip-all`. |
-| `--place-id NUMBER` | The game's own place number (1 to 2147483647). Pinky gives it to the game as `game.PlaceId`, so scripts that compare `game.PlaceId` with the game's own numbers keep working. Without it, the game gets the number Pinky's host gives it. |
 | `--confirm-rights` | Confirm that you made the content or have the rights to it, and write the project. |
 
 ## Exit status

@@ -165,9 +165,6 @@ pub(crate) fn render(
         "Rights have not been confirmed. No project has been written.\n"
     })?;
     b.display(format_args!("Skip all: {}\n", options.skip_all))?;
-    if let Some(place_id) = options.place_id {
-        b.display(format_args!("Place number: {place_id}\n"))?;
-    }
     for id in &options.skips {
         b.text("Requested skip: ")?;
         escaped(&mut b, id)?;
