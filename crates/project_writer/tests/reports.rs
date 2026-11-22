@@ -287,3 +287,36 @@ fn server_scripts_comparisons_and_comments_set_no_movement() {
         );
     }
 }
+
+#[test]
+fn a_place_number_is_written_into_the_project_and_report() {
+    let mut t = tree();
+    object(&mut t, 0, "Part", "p");
+    let temp = Temp::default();
+    for (place_id, header) in [
+        (
+            Some(192800),
+            "<pinky version=\"1\" era=\"e1\" place=\"192800\">\n",
+        ),
+        (None, "<pinky version=\"1\" era=\"e1\">\n"),
+    ] {
+        let options = Options {
+            confirm_rights: true,
+            place_id,
+            ..Options::default()
+        };
+        let p = prepare(&t, &options, &Limits::default()).unwrap();
+        assert_eq!(
+            p.report.contains("Place number: 192800\n"),
+            place_id.is_some()
+        );
+        let out = temp.0.join(if place_id.is_some() {
+            "numbered"
+        } else {
+            "plain"
+        });
+        p.write(&out).unwrap();
+        let text = std::fs::read_to_string(out.join("place.xml")).unwrap();
+        assert!(text.starts_with(header), "{text}");
+    }
+}

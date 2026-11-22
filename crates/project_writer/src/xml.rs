@@ -363,11 +363,16 @@ pub(crate) fn serialize(
     layout: &Layout,
     scripts: &[Script<'_>],
     script_map: &Map<usize, usize>,
+    place_id: Option<i32>,
     limits: &Limits,
     cx: &Budget,
 ) -> Result<Vec<u8>, Error> {
     let mut b = Buf::new(cx);
-    b.text("<pinky version=\"1\" era=\"e1\">\n")?;
+    b.text("<pinky version=\"1\" era=\"e1\"")?;
+    if let Some(place_id) = place_id {
+        b.display(format_args!(" place=\"{place_id}\""))?;
+    }
+    b.text(">\n")?;
     let mut stack = Vec::new();
     for &id in tree
         .get(0)

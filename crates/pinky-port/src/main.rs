@@ -4,7 +4,7 @@ use place_reader::{Error, Limits};
 use project_writer::{Options, Supply};
 use std::{ffi::OsString, io::Write, path::PathBuf, process::ExitCode};
 
-const USAGE: &str = "usage: pinky-port <place file> <output folder> [--supply ID=FILE]... [--skip ID]... [--skip-all] [--confirm-rights]";
+const USAGE: &str = "usage: pinky-port <place file> <output folder> [--supply ID=FILE]... [--skip ID]... [--skip-all] [--place-id NUMBER] [--confirm-rights]";
 fn text(s: OsString) -> Result<String, Error> {
     s.into_string()
         .map_err(|_| Error("option must be valid UTF-8"))
@@ -29,6 +29,18 @@ fn run() -> Result<u8, Error> {
         match arg.to_str() {
             Some("--confirm-rights") => options.confirm_rights = true,
             Some("--skip-all") => options.skip_all = true,
+            Some("--place-id") => {
+                let number = text(args.next().ok_or(Error("--place-id needs a number"))?)?;
+                options.place_id = Some(
+                    Some(number.as_str())
+                        .filter(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+                        .and_then(|n| n.parse::<i32>().ok())
+                        .filter(|n| *n >= 1)
+                        .ok_or(Error(
+                            "--place-id needs a whole number from 1 to 2147483647",
+                        ))?,
+                );
+            }
             Some("--skip") => push(
                 &mut options.skips,
                 text(args.next().ok_or(Error("--skip needs an ID"))?)?,
