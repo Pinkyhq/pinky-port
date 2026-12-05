@@ -78,7 +78,8 @@ cargo +1.98.1 build --offline --locked --release
 
 pinky-port has no outside dependencies; `Cargo.lock` lists only its own packages. On Linux, run the tests under
 `ulimit -v 4000000`. The tests cover the XML and script outputs, assets, the file rules, the tokenizer, the command
-line's exit codes, and 20,000 deterministic mutations of the test files.
+line's exit codes, and deterministic mutations of the test files (50,000 for the place reader, 20,000 for the
+project writer).
 
 ## Credits
 
