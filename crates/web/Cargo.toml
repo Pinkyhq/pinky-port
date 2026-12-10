@@ -1,0 +1,12 @@
+[package]
+name = "pinky-port-web"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+place_reader = { path = "../place_reader" }
+project_writer = { path = "../project_writer" }

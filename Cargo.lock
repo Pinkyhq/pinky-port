@@ -11,6 +11,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "pinky-port-web"
+version = "0.1.0"
+dependencies = [
+ "place_reader",
+ "project_writer",
+]
+
+[[package]]
 name = "place_reader"
 version = "0.1.0"
 

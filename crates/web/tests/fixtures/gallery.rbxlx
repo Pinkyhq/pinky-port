@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding='UTF-8'?>
+<roblox version='4'>
+  <Item class="Workspace" referent="workspace">
+    <Properties><string name="Name">Workspace</string></Properties>
+    <Item class="Part" referent="wall">
+      <Properties><string name="Name">Wall</string></Properties>
+      <Item class="Decal" referent="wallDecal">
+        <Properties>
+          <string name="Name">Decal</string>
+          <ContentId name="Texture"><url>rbxassetid://123</url></ContentId>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="floor">
+      <Properties><string name="Name">Floor</string></Properties>
+      <Item class="Decal" referent="floorDecal">
+        <Properties>
+          <string name="Name">Decal</string>
+          <ContentId name="Texture"><url>http://www.roblox.com/asset/?id=123</url></ContentId>
+        </Properties>
+      </Item>
+      <Item class="Sound" referent="sound">
+        <Properties>
+          <string name="Name">Sound</string>
+          <ContentId name="SoundId"><url>rbxassetid://456</url></ContentId>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterGui" referent="starterGui">
+    <Properties><string name="Name">StarterGui</string></Properties>
+    <Item class="ScreenGui" referent="screenGui">
+      <Properties><string name="Name">ScreenGui</string></Properties>
+      <Item class="ImageLabel" referent="imageLabel">
+        <Properties>
+          <string name="Name">ImageLabel</string>
+          <ContentId name="Image"><url>rbxassetid://789</url></ContentId>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="serverScriptService">
+    <Properties><string name="Name">ServerScriptService</string></Properties>
+    <Item class="Script" referent="main">
+      <Properties>
+        <string name="Name">Main</string>
+        <ProtectedString name="Source">print("gallery")</ProtectedString>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>

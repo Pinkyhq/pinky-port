@@ -56,6 +56,17 @@ my-project/
 The details of each file are in [docs/project-format.md](docs/project-format.md), and every option is in
 [docs/command-line.md](docs/command-line.md).
 
+## In a browser
+
+The WebAssembly module in `crates/web` (`pinky-port-web`) runs the same reader and writer with the same limits.
+
+```sh
+cargo +1.98.1 build --offline --locked --release -p pinky-port-web --target wasm32-unknown-unknown
+```
+
+The module has no imports. It exchanges one request and one response through its memory using the byte formats in
+the [crate documentation](crates/web/src/lib.rs). The module never writes files. The page keeps the project.
+
 ## Safe to run on files you did not make
 
 Place files from elsewhere can be broken or hostile, so the tool is built to handle them:
@@ -78,8 +89,8 @@ cargo +1.98.1 build --offline --locked --release
 
 pinky-port has no outside dependencies; `Cargo.lock` lists only its own packages. On Linux, run the tests under
 `ulimit -v 4000000`. The tests cover the XML and script outputs, assets, the file rules, the tokenizer, the command
-line's exit codes, and deterministic mutations of the test files (50,000 for the place reader, 20,000 for the
-project writer).
+line's exit codes, the browser module's byte formats, and deterministic mutations of the test files (50,000 for
+the place reader, 20,000 for the project writer).
 
 ## Credits
 
