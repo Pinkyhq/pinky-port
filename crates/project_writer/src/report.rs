@@ -104,7 +104,7 @@ pub(crate) fn render(
             b.text("\n")?;
         }
     }
-    b.text("\nRecognised character rigs\n")?;
+    b.text("\nRecognized character rigs\n")?;
     rigs(&mut b, tree, layout)?;
     b.text("\nPackages\n")?;
     for &id in &layout.order {

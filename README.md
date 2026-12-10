@@ -87,11 +87,11 @@ pinky-port's file reader and its XML writer are adapted from [rbx-dom](https://g
 Rojo developers, the open-source libraries that read and write Roblox's file formats. Thank you to everyone who built
 and maintains rbx-dom: this tool would not exist without it.
 
-The adapted code keeps rbx-dom's MIT licence ([LICENSES/rbx-dom-MIT.txt](LICENSES/rbx-dom-MIT.txt)). It was changed
+The adapted code keeps rbx-dom's MIT license ([LICENSES/rbx-dom-MIT.txt](LICENSES/rbx-dom-MIT.txt)). It was changed
 to need no outside dependencies, to number objects in a fixed order, and to read hostile files with limits on every
 size. [NOTICE](NOTICE) lists exactly which files come from rbx-dom and at which commit.
 
-## Licence
+## License
 
 Copyright 2026 The Pinky Authors. pinky-port is licensed under the Apache License 2.0; see [LICENSE](LICENSE). The parts
-adapted from rbx-dom remain under their MIT licence as described above.
+adapted from rbx-dom remain under their MIT license as described above.

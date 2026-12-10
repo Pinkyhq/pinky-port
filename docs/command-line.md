@@ -19,7 +19,7 @@ pinky-port <place file> <output folder> [--supply ID=FILE]... [--skip ID]... [--
 | 1 | An error. One line explains it. |
 | 2 | No `--confirm-rights`: the report was printed and nothing was written. |
 
-There are no prompts and no colours, so the tool works in scripts.
+There are no prompts and no colors, so the tool works in scripts.
 
 ## Rules for asset numbers and files
 

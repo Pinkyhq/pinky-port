@@ -24,7 +24,7 @@ The whole map as XML, rooted at `<pinky version="1" era="e1">`.
 * A text saved with a `FontFace` and no `Font` also gets the `Font` item that face stands for (family, weight and
   style as the platform's `Font.fromEnum` gives them); a face with no item, such as a font added later, gets none,
   so the text uses the default font. The `FontFace` itself is kept.
-* Attributes, tags and material colours keep their binary encodings inside a `BinaryString`.
+* Attributes, tags and material colors keep their binary encodings inside a `BinaryString`.
 * XML control characters that cannot be represented are refused.
 
 ## scripts/
