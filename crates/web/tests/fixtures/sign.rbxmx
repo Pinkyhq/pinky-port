@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding='UTF-8'?>
+<roblox version='4'>
+  <Item class="Model" referent="sign">
+    <Properties><string name="Name">Sign</string></Properties>
+    <Item class="Part" referent="board">
+      <Properties><string name="Name">Board</string></Properties>
+      <Item class="Decal" referent="face">
+        <Properties>
+          <string name="Name">Face</string>
+          <token name="Face">1</token>
+          <Content name="Texture"><url>rbxassetid://123</url></Content>
+        </Properties>
+      </Item>
+      <Item class="Sound" referent="chime">
+        <Properties>
+          <string name="Name">Chime</string>
+          <Content name="SoundId"><url>rbxassetid://456</url></Content>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="greeter">
+        <Properties>
+          <string name="Name">Greeter</string>
+          <ProtectedString name="Source">print("sign")</ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

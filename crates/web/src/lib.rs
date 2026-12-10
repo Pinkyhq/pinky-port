@@ -17,8 +17,9 @@
 //! A response starts with one status byte. Status `1` is followed by the UTF-8 error text as a byte
 //! string. Status `0` is followed by:
 //!
-//! - File kinds: the byte strings `.rbxl .rbxlx` and `.rbxm .rbxmx`, in that order. Suffixes are
-//!   lowercase, include their dots, and are separated by single spaces.
+//! - File kinds: the byte strings `.rbxl .rbxlx` (place files), `.rbxm .rbxmx` (model files) and
+//!   `.rbxs .lua .txt` (script files, which an editor inserts as scripts without this module), in that
+//!   order. Suffixes are lowercase, include their dots, and are separated by single spaces.
 //! - Scan: the UTF-8 report and `assets.tsv` text, each as a byte string.
 //! - Build: the UTF-8 report, UTF-8 `assets.tsv` text, and `place.xml`, each as a byte string. Next
 //!   is the script count, then each script's UTF-8 `Script::file` path and source as byte strings,
@@ -56,6 +57,7 @@ const RESPONSE_TOO_LARGE: Error = Error("response size limit exceeded");
 // The reader identifies formats by content. These suffixes are for a page's file filter.
 const PLACE_SUFFIXES: &[u8] = b".rbxl .rbxlx";
 const MODEL_SUFFIXES: &[u8] = b".rbxm .rbxmx";
+const SCRIPT_SUFFIXES: &[u8] = b".rbxs .lua .txt";
 
 struct Request<'a>(&'a [u8]);
 
@@ -193,6 +195,7 @@ fn process(request: &[u8], limits: &Limits) -> Result<Vec<u8>, Error> {
             request.finish()?;
             response.entry(PLACE_SUFFIXES)?;
             response.entry(MODEL_SUFFIXES)?;
+            response.entry(SCRIPT_SUFFIXES)?;
         }
         SCAN | BUILD => {
             let len = request.length()?;

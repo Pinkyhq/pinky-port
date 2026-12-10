@@ -16,6 +16,8 @@ const XML: &[u8] = include_bytes!("../../place_reader/tests/fixtures/all-values.
 const BINARY: &[u8] = include_bytes!("../../place_reader/tests/fixtures/all-values.rbxl");
 const GALLERY: &[u8] = include_bytes!("fixtures/gallery.rbxlx");
 const SCRIPTS: &[u8] = include_bytes!("../../project_writer/tests/fixtures/scripts.rbxlx");
+const SIGN: &[u8] = include_bytes!("fixtures/sign.rbxmx");
+const TORCH: &[u8] = include_bytes!("fixtures/torch.rbxmx");
 
 const GALLERY_ASSETS: &str = "id\tkind\tfile\twhere\tstatus\n\
     123\timage\t\t/Workspace/Wall/Decal; /Workspace/Floor/Decal\tneeds-file\n\
@@ -182,10 +184,52 @@ fn gallery_builds_record_supplies_and_skips() -> Result<(), Error> {
 }
 
 #[test]
-fn file_kinds_are_the_two_suffix_lists() {
+fn model_builds_keep_their_roots_at_the_top() -> Result<(), Error> {
+    let limits = Limits::default();
+    let manifest = "id\tkind\tfile\twhere\tstatus\n\
+        123\timage\tassets/123.png\t/Sign/Board/Face\tsupplied\n\
+        456\tsound\t\t/Sign/Board/Chime\tskipped\n";
+    let options = Options {
+        supplies: vec![Supply {
+            id: "123".into(),
+            file: "123.png".into(),
+        }],
+        skips: Vec::new(),
+        skip_all: true,
+        confirm_rights: true,
+    };
+    let sign = place_reader::read(SIGN, &limits)?;
+    let project = project_writer::prepare(&sign, &options, &limits)?;
+    assert_eq!(project.assets_tsv, manifest);
+    let place = String::from_utf8_lossy(&project.place_xml);
+    assert!(place.contains("<pinky version=\"1\" era=\"e1\">\n<Item class=\"Model\""));
+    let expected_scripts = [(
+        "scripts/Sign/Board/Greeter.server.lua",
+        b"print(\"sign\")".as_slice(),
+    )];
+    assert_eq!(
+        handle(&build(SIGN, &[&supply(b"123", b"123.png")?, &[3], &[4]])?),
+        build_response(&project, manifest, expected_scripts.into_iter())?,
+    );
+    let torch = place_reader::read(TORCH, &limits)?;
+    let confirmed = Options {
+        confirm_rights: true,
+        ..Options::default()
+    };
+    let torch = project_writer::prepare(&torch, &confirmed, &limits)?;
+    assert!(
+        String::from_utf8_lossy(&torch.place_xml)
+            .contains("<pinky version=\"1\" era=\"e1\">\n<Item class=\"Tool\"")
+    );
+    assert_eq!(torch.assets_tsv, "id\tkind\tfile\twhere\tstatus\n");
+    Ok(())
+}
+
+#[test]
+fn file_kinds_are_the_three_suffix_lists() {
     assert_eq!(
         handle(&[3]),
-        b"\0\x0c\0\0\0.rbxl .rbxlx\x0c\0\0\0.rbxm .rbxmx"
+        b"\0\x0c\0\0\0.rbxl .rbxlx\x0c\0\0\0.rbxm .rbxmx\x0f\0\0\0.rbxs .lua .txt"
     );
 }
 

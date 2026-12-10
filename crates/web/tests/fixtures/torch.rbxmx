@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding='UTF-8'?>
+<roblox version='4'>
+  <Item class="Tool" referent="torch">
+    <Properties><string name="Name">Torch</string></Properties>
+    <Item class="Part" referent="handle">
+      <Properties><string name="Name">Handle</string></Properties>
+    </Item>
+  </Item>
+</roblox>
