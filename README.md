@@ -4,7 +4,7 @@ pinky-port turns a Roblox place or model file (`.rbxl`, `.rbxlx`, `.rbxm`, `.rbx
 folder with the map as readable XML, every script as its own `.lua` file, and a list of the images, sounds and
 meshes the game uses. You can open the folder, read it, edit it and keep it in version control.
 
-pinky-port is not affiliated with or endorsed by Roblox Corporation. Roblox is a trademark of Roblox Corporation.
+pinky-port is not affiliated with or endorsed by Roblox Corporation. Roblox™ is a trademark of Roblox Corporation.
 
 ## What it does
 
