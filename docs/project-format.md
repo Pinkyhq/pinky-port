@@ -26,6 +26,11 @@ The whole map as XML, rooted at `<pinky version="1" era="e1">`.
   so the text uses the default font. The `FontFace` itself is kept.
 * Attributes, tags and material colors keep their binary encodings inside a `BinaryString`.
 * XML control characters that cannot be represented are refused.
+* Pinky's editor saves `place.xml` in its own layout: indented, each object's properties sorted by name, the
+  settings Pinky uses written out, and only the properties Pinky reads. The first save after porting therefore
+  changes most lines and drops the properties Pinky does not use; later saves change only what you edit. If you keep
+  the project in version control, open it in the editor and save it once before your first commit. A place opened
+  from a file inside the editor is saved in the editor's layout from the start.
 
 ## scripts/
 
