@@ -28,6 +28,11 @@ fn every_address_and_kind_and_script_candidates() {
         ("Builtin", "rbxasset://textures/grid.png"),
         ("NotAnAddress", "hello ?id=999"),
         ("Query", "https://example.invalid/asset/?x=y&id=17#fragment"),
+        (
+            "Thumbnail",
+            "http://example.invalid/Thumbs/Asset.ashx?Width=110&Height=110&AssetID=19",
+        ),
+        ("NotAThumbnail", "http://example.invalid/page?AssetID=20"),
     ] {
         t.instances[i]
             .properties
@@ -67,12 +72,14 @@ fn every_address_and_kind_and_script_candidates() {
         (16, "other"),
         (17, "other"),
         (18, "other"),
+        (19, "other"),
         (123456, "script"),
         (42, "script"),
         (987654, "script"),
     ] {
         assert!(p.assets_tsv.contains(&format!("\n{id}\t{kind}\t")));
     }
+    assert!(!p.assets_tsv.contains("\n20\t"));
     assert!(
         p.assets_tsv
             .contains("custom://resource\tother\t\t/part\tneeds-file")

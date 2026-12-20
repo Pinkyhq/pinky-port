@@ -37,9 +37,12 @@ pub(crate) fn address(s: &str) -> Option<&str> {
         return Some(s);
     }
     if s.starts_with("http://") || s.starts_with("https://") {
-        if let Some((_, query)) = s.split_once('?') {
+        if let Some((path, query)) = s.split_once('?') {
+            // An asset's thumbnail address shows the asset's own picture.
+            let thumbnail = path.to_ascii_lowercase().ends_with("/thumbs/asset.ashx");
             for p in query.split('&') {
-                if let Some(id) = p.strip_prefix("id=")
+                if let Some((key, id)) = p.split_once('=')
+                    && (key == "id" || thumbnail && key.eq_ignore_ascii_case("assetid"))
                     && let Some(id) = numeric(id.split('#').next().unwrap_or(""))
                 {
                     return Some(id);
