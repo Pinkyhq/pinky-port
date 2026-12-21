@@ -24,6 +24,8 @@ There are no prompts and no colors, so the tool works in scripts.
 ## Rules for asset numbers and files
 
 * IDs are unsigned decimal numbers; leading zeroes are removed.
+* `--skip` also takes an asset that has no number, written exactly as in the `id` column of `assets.tsv`.
+* Only assets marked `needs-file` change: one found only inside scripts (`in-script`) cannot be supplied or skipped.
 * Supplying and skipping the same ID is an error, as are unknown IDs and supplying one ID twice.
 * Supplied files must be regular files (not links) of at most 64 MiB, with one of these extensions, in any case:
   `png`, `jpg`, `jpeg`, `bmp`, `tga`, `mesh`, `obj`, `ogg`, `mp3`, `wav`, `anim`.
@@ -40,6 +42,7 @@ There are no prompts and no colors, so the tool works in scripts.
   private output folder: another program running as you could still move or replace folders while the tool writes.
 * Every data structure is reserved within the reader's limits. The total written, supplied files included, is capped
   by the decoded-data limit (1 GiB by default).
+* The input file may be at most 256 MiB.
 * If writing fails partway, the folder may be incomplete: look at it, then run again into an empty folder.
 
 These rules work the same on Windows, macOS and Linux.

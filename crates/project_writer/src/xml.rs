@@ -322,8 +322,8 @@ fn value(
 }
 
 /// The engine's Font items, by the face each stands for in files saved with FontFace: family, weight, style
-/// (0 Normal, 1 Italic). The families are those of Font.fromEnum in the platform's API reference; the weights follow
-/// the item names, as both sample games store them (Bold 700, Light 300, the rest 400).
+/// (0 Normal, 1 Italic). The last column gives the Font item number. The weights follow the item names
+/// (Bold 700, Light 300, the rest 400). A family can share its item numbers with another family.
 const FONT_ITEMS: [(&str, u16, u8, u32); 18] = [
     ("LegacyArial", 400, 0, 0),
     ("Arial", 400, 0, 1),
