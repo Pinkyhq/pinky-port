@@ -72,10 +72,10 @@ pub fn read_attributes(bytes: &[u8], limits: &Limits) -> Result<Vec<(String, Val
                 input.count(count, 20)?;
                 let mut values = Vec::new();
                 for _ in 0..count {
-                    input.f32()?;
                     cx.push(
                         &mut values,
                         ColorKeypoint {
+                            envelope: input.f32()?,
                             time: input.f32()?,
                             color: vector3(&mut input)?,
                         },

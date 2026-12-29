@@ -331,3 +331,32 @@ fn a_font_face_also_gets_the_font_item_it_stands_for() {
         assert_eq!(font(name).as_deref(), item, "{name}");
     }
 }
+
+#[test]
+fn color_sequence_envelopes_reach_project() {
+    let xml = br#"<roblox version="4"><Item class="ParticleEmitter"><Properties>
+        <ColorSequence name="Color">0 1 0 0 0.25 1 0 1 0 0.5 </ColorSequence>
+    </Properties></Item></roblox>"#;
+    let binary = include_bytes!("../../place_reader/tests/fixtures/all-values.rbxl");
+    let limits = Limits::default();
+    for (input, expected) in [
+        (xml.as_slice(), "0 1 0 0 0.25 1 0 1 0 0.5 "),
+        (binary.as_slice(), "0 1 0 0 7 1 0 1 0 8 "),
+    ] {
+        let tree = place_reader::read(input, &limits).unwrap();
+        let options = Options::default();
+        let project = prepare(&tree, &options, &limits).unwrap();
+        let text = std::str::from_utf8(&project.place_xml).unwrap();
+        let (_, sequence) = text.split_once("<ColorSequence ").unwrap();
+        assert_eq!(
+            sequence
+                .split_once('>')
+                .unwrap()
+                .1
+                .split_once('<')
+                .unwrap()
+                .0,
+            expected
+        );
+    }
+}

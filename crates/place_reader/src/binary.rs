@@ -497,9 +497,9 @@ fn values(
                                 ColorKeypoint {
                                     time: input.f32()?,
                                     color: vector3(input)?,
+                                    envelope: input.f32()?,
                                 },
                             )?;
-                            input.f32()?;
                         }
                         Value::ColorSequence(values)
                     }

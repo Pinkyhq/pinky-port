@@ -385,9 +385,9 @@ fn value(node: &Element, nodes: &[Element], cx: &mut Context<'_>) -> Result<Opti
                             ColorKeypoint {
                                 time,
                                 color: [next()?, next()?, next()?],
+                                envelope: next()?,
                             },
                         )?;
-                        next()?;
                     }
                 }
                 if add(points.len(), colors.len())? < 2 {

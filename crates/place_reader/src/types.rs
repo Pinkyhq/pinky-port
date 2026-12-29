@@ -35,6 +35,7 @@ pub struct NumberKeypoint {
 pub struct ColorKeypoint {
     pub time: f32,
     pub color: Color3,
+    pub envelope: f32,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]

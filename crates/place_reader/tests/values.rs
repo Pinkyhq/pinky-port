@@ -93,10 +93,12 @@ fn binary_every_chunk_and_value_type() {
             "v22",
             Value::ColorSequence(vec![
                 ColorKeypoint {
+                    envelope: 7.0,
                     time: 0.0,
                     color: [1.0, 0.0, 0.0],
                 },
                 ColorKeypoint {
+                    envelope: 8.0,
                     time: 1.0,
                     color: [0.0, 1.0, 0.0],
                 },
@@ -268,10 +270,12 @@ fn xml_every_typed_value_and_later_rewrites() {
             "Colors",
             Value::ColorSequence(vec![
                 ColorKeypoint {
+                    envelope: 0.0,
                     time: 0.0,
                     color: [1.0, 0.0, 0.0],
                 },
                 ColorKeypoint {
+                    envelope: 0.0,
                     time: 1.0,
                     color: [0.0, 1.0, 0.0],
                 },
@@ -422,10 +426,12 @@ fn tags_material_colors_and_attributes_are_explicit_decoders() {
             "colors",
             Value::ColorSequence(vec![
                 ColorKeypoint {
+                    envelope: 0.0,
                     time: 0.0,
                     color: [1.0, 0.0, 0.0],
                 },
                 ColorKeypoint {
+                    envelope: 0.0,
                     time: 1.0,
                     color: [0.0, 1.0, 0.0],
                 },

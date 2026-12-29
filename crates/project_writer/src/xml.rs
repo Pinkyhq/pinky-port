@@ -255,7 +255,7 @@ fn value(
                 for c in v.color {
                     b.display(format_args!("{c} "))?;
                 }
-                b.text("0 ")?;
+                b.display(format_args!("{} ", v.envelope))?;
             }
         }
         Value::NumberRange(v) => {

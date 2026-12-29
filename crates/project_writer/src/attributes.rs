@@ -110,7 +110,7 @@ pub(crate) fn encode(
             Value::ColorSequence(v) => {
                 count(&mut b, v.len())?;
                 for v in v {
-                    floats(&mut b, &[0.0, v.time])?;
+                    floats(&mut b, &[v.envelope, v.time])?;
                     floats(&mut b, &v.color)?;
                 }
             }
