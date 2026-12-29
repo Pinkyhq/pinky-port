@@ -333,6 +333,22 @@ fn a_font_face_also_gets_the_font_item_it_stands_for() {
 }
 
 #[test]
+fn named_and_empty_tokens_reach_project() {
+    let xml = br#"<roblox version="4"><Item class="Part"><Properties>
+        <token name="Material">Plastic</token><token name="Shape"/>
+        <token name="Other">A&amp;B</token>
+    </Properties></Item></roblox>"#;
+    let limits = Limits::default();
+    let tree = place_reader::read(xml, &limits).unwrap();
+    let options = Options::default();
+    let project = prepare(&tree, &options, &limits).unwrap();
+    let text = std::str::from_utf8(&project.place_xml).unwrap();
+    assert!(text.contains(r#"<token name="Material">Plastic</token>"#));
+    assert!(text.contains(r#"<token name="Shape"></token>"#));
+    assert!(text.contains(r#"<token name="Other">A&amp;B</token>"#));
+}
+
+#[test]
 fn color_sequence_envelopes_reach_project() {
     let xml = br#"<roblox version="4"><Item class="ParticleEmitter"><Properties>
         <ColorSequence name="Color">0 1 0 0 0.25 1 0 1 0 0.5 </ColorSequence>
@@ -359,4 +375,38 @@ fn color_sequence_envelopes_reach_project() {
             expected
         );
     }
+}
+
+#[test]
+fn embedded_content_is_empty_and_reported() {
+    for child in ["<binary>AQID</binary>", "<hash>abc</hash>"] {
+        let xml = format!(
+            "<roblox version='4'><Item class='Decal'><Properties><Content name='Texture'>{child}</Content><string name='Name'>Mark</string></Properties></Item><Item class='Part'/></roblox>"
+        );
+        let limits = Limits::default();
+        let tree = place_reader::read(xml.as_bytes(), &limits).unwrap();
+        assert_eq!(tree.instances.len(), 3);
+        let options = Options::default();
+        let project = prepare(&tree, &options, &limits).unwrap();
+        assert!(
+            std::str::from_utf8(&project.place_xml)
+                .unwrap()
+                .contains(r#"<Content name="Texture"><null></null></Content>"#)
+        );
+        assert!(
+            project
+                .report
+                .contains("Unresolved embedded content at /Mark.Texture")
+        );
+        assert_eq!(project.assets_tsv.lines().count(), 1);
+    }
+    let limits = Limits {
+        max_string_bytes: 12,
+        ..Limits::default()
+    };
+    let xml = b"<roblox version='4'><Item class='Decal'><Properties><Content name='Texture'><binary>AAAAAAAAAAAAAAAA</binary></Content></Properties></Item></roblox>";
+    assert_eq!(
+        place_reader::read(xml, &limits).unwrap_err().0,
+        "string size limit exceeded"
+    );
 }

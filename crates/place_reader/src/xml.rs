@@ -100,7 +100,19 @@ pub(crate) fn decode(bytes: &[u8], cx: &mut Context<'_>) -> Result<Tree, Error> 
                                             Value::BinaryString(Vec::new())
                                         })
                                     } else {
-                                        value(prop, &nodes, cx)?
+                                        let mut embedded = false;
+                                        let value = value(prop, &nodes, &mut embedded, cx)?;
+                                        if embedded {
+                                            let property = cx.string(key)?;
+                                            cx.push(
+                                                &mut tree.warnings,
+                                                Warning::EmbeddedContent {
+                                                    object: id,
+                                                    property,
+                                                },
+                                            )?;
+                                        }
+                                        value
                                     };
                                 if let Some(value) = value {
                                     let instance = at_mut(&mut tree.instances, id)?;
@@ -164,6 +176,14 @@ fn leaf(node: &Element) -> Result<&str, Error> {
         Ok(&node.text)
     } else {
         Err(Error("unexpected XML value element"))
+    }
+}
+
+fn boolean(text: &str) -> Result<bool, Error> {
+    match text {
+        "true" | "True" | "TRUE" => Ok(true),
+        "false" | "False" | "FALSE" => Ok(false),
+        _ => Err(Error("invalid XML boolean")),
     }
 }
 
@@ -241,6 +261,7 @@ fn content(
     node: &Element,
     nodes: &[Element],
     uri_allowed: bool,
+    embedded: &mut bool,
     cx: &mut Context<'_>,
 ) -> Result<Option<String>, Error> {
     let mut fields = Fields::new(node, nodes)?;
@@ -253,6 +274,11 @@ fn content(
             }
             None
         }
+        "binary" | "hash" => {
+            leaf(child)?;
+            *embedded = true;
+            None
+        }
         "url" => Some(cx.string(leaf(child)?)?),
         "uri" if uri_allowed => Some(cx.string(leaf(child)?)?),
         _ => return Err(Error("invalid XML content")),
@@ -261,16 +287,36 @@ fn content(
     Ok(value)
 }
 
-fn value(node: &Element, nodes: &[Element], cx: &mut Context<'_>) -> Result<Option<Value>, Error> {
-    let value = match local(&node.name) {
+fn value(
+    node: &Element,
+    nodes: &[Element],
+    embedded: &mut bool,
+    cx: &mut Context<'_>,
+) -> Result<Option<Value>, Error> {
+    let kind = local(&node.name);
+    if !matches!(kind, "NumberRange" | "NumberSequence" | "ColorSequence")
+        && node
+            .attributes
+            .iter()
+            .any(|(name, text)| name == "xsi:nil" && boolean(text) == Ok(true))
+    {
+        return Ok(None);
+    }
+    let value = match kind {
         "string" | "ProtectedString" => Value::String(cx.string(leaf(node)?)?),
         "BinaryString" => Value::BinaryString(base64::decode_with(leaf(node)?.as_bytes(), cx)?),
-        "bool" => Value::Bool(number(leaf(node)?)?),
+        "bool" => Value::Bool(boolean(leaf(node)?.trim())?),
         "int" => Value::Int32(number(leaf(node)?)?),
         "int64" => Value::Int64(number(leaf(node)?)?),
         "float" => Value::Float32(number(leaf(node)?)?),
         "double" => Value::Float64(number(leaf(node)?)?),
-        "token" => Value::Enum(number(leaf(node)?)?),
+        "token" => {
+            let text = leaf(node)?;
+            match text.trim().parse() {
+                Ok(value) => Value::Enum(value),
+                Err(_) => Value::EnumName(cx.string(text)?),
+            }
+        }
         "SecurityCapabilities" => Value::SecurityCapabilities(number(leaf(node)?)?),
         "UniqueId" => Value::UniqueId(UniqueId::parse(leaf(node)?)?),
         "Vector2" => Value::Vector2(vector(node, nodes, ["X", "Y"])?),
@@ -354,10 +400,12 @@ fn value(node: &Element, nodes: &[Element], cx: &mut Context<'_>) -> Result<Opti
             fields.done()?;
             Value::Rect([min, max])
         }
-        "Content" => {
-            Value::Content(content(node, nodes, true, cx)?.map_or(Content::None, Content::Uri))
+        "Content" => Value::Content(
+            content(node, nodes, true, embedded, cx)?.map_or(Content::None, Content::Uri),
+        ),
+        "ContentId" => {
+            Value::ContentId(content(node, nodes, false, embedded, cx)?.unwrap_or_default())
         }
-        "ContentId" => Value::ContentId(content(node, nodes, false, cx)?.unwrap_or_default()),
         "NumberRange" | "NumberSequence" | "ColorSequence" => {
             let mut numbers = leaf(node)?.split_whitespace();
             let mut next =
@@ -408,7 +456,7 @@ fn value(node: &Element, nodes: &[Element], cx: &mut Context<'_>) -> Result<Opti
         }
         "PhysicalProperties" => {
             let mut fields = Fields::new(node, nodes)?;
-            let custom: bool = fields.number("CustomPhysics")?;
+            let custom = boolean(leaf(fields.next("CustomPhysics")?)?.trim())?;
             let value = if custom {
                 Some([
                     fields.number("Density")?,
@@ -438,7 +486,8 @@ fn value(node: &Element, nodes: &[Element], cx: &mut Context<'_>) -> Result<Opti
                     cached_face_id: None,
                 }
             } else {
-                let family = content(fields.next("Family")?, nodes, false, cx)?.unwrap_or_default();
+                let family = content(fields.next("Family")?, nodes, false, embedded, cx)?
+                    .unwrap_or_default();
                 let weight = font_weight(fields.number("Weight")?);
                 let style = if leaf(fields.next("Style")?)? == "Italic" {
                     1
@@ -449,7 +498,7 @@ fn value(node: &Element, nodes: &[Element], cx: &mut Context<'_>) -> Result<Opti
                     None
                 } else {
                     Some(
-                        content(fields.next("CachedFaceId")?, nodes, false, cx)?
+                        content(fields.next("CachedFaceId")?, nodes, false, embedded, cx)?
                             .unwrap_or_default(),
                     )
                 };

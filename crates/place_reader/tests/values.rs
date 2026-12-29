@@ -523,6 +523,55 @@ fn decimal_bytes_preserve_utf8_text() {
 }
 
 #[test]
+fn boolean_spellings_in_properties_and_physics() {
+    for (word, expected) in [
+        ("True", true),
+        ("TRUE", true),
+        ("true", true),
+        ("False", false),
+        ("FALSE", false),
+        ("false", false),
+    ] {
+        let fields = if expected {
+            "<Density>1</Density><Friction>0</Friction><Elasticity>0</Elasticity><FrictionWeight>1</FrictionWeight><ElasticityWeight>1</ElasticityWeight>"
+        } else {
+            ""
+        };
+        let xml = format!(
+            "<roblox version='4'><Item class='Part'><Properties><bool name='Anchored'>{word}</bool><PhysicalProperties name='Physics'><CustomPhysics>{word}</CustomPhysics>{fields}</PhysicalProperties></Properties></Item></roblox>"
+        );
+        let t = read(xml.as_bytes(), &Limits::default()).unwrap();
+        let p = &t.instances[1].properties;
+        assert_eq!(p["Anchored"], Value::Bool(expected));
+        assert_eq!(
+            p["Physics"],
+            Value::PhysicalProperties(expected.then_some([1., 0., 0., 1., 1., 1.]))
+        );
+    }
+}
+
+#[test]
+fn nil_skips_typed_assignment_before_conversion() {
+    let xml = br#"<roblox version="4" xmlns:xsi="urn:xsi"><Item class="Part"><Properties>
+        <bool name="Anchored">true</bool><bool name="Anchored" xsi:nil="true">false</bool>
+        <float name="Size" xsi:nil="TRUE"/><Vector3 name="Position" xsi:nil="True"/>
+        <string name="Name" xsi:nil="true">Ignored</string>
+        <int name="A" nil="true">1</int><int name="B" other:nil="true">2</int>
+        <int name="C" xsi:nil="FALSE">3</int><int name="D" xsi:nil="1">4</int>
+        <NumberRange name="Range" xsi:nil="true">2 3</NumberRange>
+    </Properties></Item></roblox>"#;
+    let tree = read(xml, &Limits::default()).unwrap();
+    let i = &tree.instances[1];
+    assert_eq!(i.name, "Part");
+    assert_eq!(i.properties.len(), 6);
+    assert_eq!(i.properties["Anchored"], Value::Bool(true));
+    for (key, n) in [("A", 1), ("B", 2), ("C", 3), ("D", 4)] {
+        assert_eq!(i.properties[key], Value::Int32(n));
+    }
+    assert_eq!(i.properties["Range"], Value::NumberRange([2., 3.]));
+}
+
+#[test]
 fn missing_target_clears_earlier_binding() {
     let xml = br#"<roblox version="4"><Item class="ObjectValue"><Properties>
         <Ref name="Value">A</Ref><Ref name="Value">B</Ref>

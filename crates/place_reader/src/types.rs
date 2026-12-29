@@ -118,6 +118,7 @@ pub enum Value {
     Vector3int16([i16; 3]),
     CFrame(CFrame),
     Enum(u32),
+    EnumName(String),
     EnumItem { ty: String, value: u32 },
     Ref(Option<Ref>),
     NumberSequence(Vec<NumberKeypoint>),

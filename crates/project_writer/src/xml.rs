@@ -135,7 +135,7 @@ fn kind(v: &Value) -> &'static str {
         Value::Vector2int16(_) => "Vector2int16",
         Value::Vector3int16(_) => "Vector3int16",
         Value::CFrame(_) => "CoordinateFrame",
-        Value::Enum(_) => "token",
+        Value::Enum(_) | Value::EnumName(_) => "token",
         Value::EnumItem { .. } => "EnumItem",
         Value::Ref(_) => "Ref",
         Value::NumberSequence(_) => "NumberSequence",
@@ -172,7 +172,7 @@ fn value(
             }
             base64(b, s)?;
         }
-        Value::String(s) => {
+        Value::String(s) | Value::EnumName(s) => {
             if s.len() > limits.max_string_bytes {
                 return Err(Error("string size limit exceeded"));
             }
