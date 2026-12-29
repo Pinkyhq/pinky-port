@@ -523,6 +523,24 @@ fn decimal_bytes_preserve_utf8_text() {
 }
 
 #[test]
+fn missing_target_clears_earlier_binding() {
+    let xml = br#"<roblox version="4"><Item class="ObjectValue"><Properties>
+        <Ref name="Value">A</Ref><Ref name="Value">B</Ref>
+        <Ref name="Other">B</Ref><Ref name="Other">A</Ref>
+        <Ref name="Ignored">nil</Ref><Ref name="Empty"/><Ref name="Null">null</Ref>
+        <Ref name="Queued">A</Ref><Ref name="Queued">null</Ref>
+    </Properties></Item><Item class="Part" referent="A"/><Item class="Folder" referent=""/></roblox>"#;
+    let tree = read(xml, &Limits::default()).unwrap();
+    let p = &tree.instances[1].properties;
+    assert_eq!(p["Value"], Value::Ref(None));
+    assert_eq!(p["Other"], Value::Ref(Some(2)));
+    assert!(!p.contains_key("Ignored"));
+    assert_eq!(p["Empty"], Value::Ref(None));
+    assert_eq!(p["Null"], Value::Ref(None));
+    assert_eq!(p["Queued"], Value::Ref(Some(2)));
+}
+
+#[test]
 fn spaces_between_text_fragments_survive() {
     let xml = br#"<roblox version="4"><Item class="Script"><Properties>
         <ProtectedString name="Source"><![CDATA[return]]> <![CDATA[123]]></ProtectedString>

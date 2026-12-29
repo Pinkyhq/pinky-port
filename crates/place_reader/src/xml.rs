@@ -81,14 +81,17 @@ pub(crate) fn decode(bytes: &[u8], cx: &mut Context<'_>) -> Result<Tree, Error> 
                                 let value =
                                     if matches!(kind, "Ref" | "SharedString" | "NetAssetRef") {
                                         let target = leaf(prop)?;
-                                        let key = cx.string(key)?;
-                                        let target = cx.string(target)?;
+                                        if kind == "Ref" && target == "nil" {
+                                            continue;
+                                        }
                                         let kind = match kind {
                                             "Ref" => 0,
                                             "SharedString" => 1,
                                             _ => 2,
                                         };
-                                        if kind != 0 || target != "null" {
+                                        if kind != 0 || !matches!(target, "" | "null") {
+                                            let key = cx.string(key)?;
+                                            let target = cx.string(target)?;
                                             cx.push(&mut rewrites, (id, key, target, kind))?;
                                         }
                                         Some(if kind == 0 {
@@ -129,7 +132,7 @@ pub(crate) fn decode(bytes: &[u8], cx: &mut Context<'_>) -> Result<Tree, Error> 
     }
     for (id, key, target, kind) in rewrites {
         let replacement = if kind == 0 {
-            referents.get(&target).map(|id| Value::Ref(Some(*id)))
+            Some(Value::Ref(referents.get(&target).copied()))
         } else if let Some(bytes) = shared.get(&target) {
             let bytes = cx.copy(bytes)?;
             Some(if kind == 1 {
