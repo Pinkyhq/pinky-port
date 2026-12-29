@@ -15,7 +15,22 @@ pub struct Instance {
 }
 
 #[derive(Debug, PartialEq)]
+pub enum Warning {
+    DecimalBytes,
+    EmbeddedContent {
+        object: Ref,
+        property: String,
+    },
+    SkippedColumn {
+        class: String,
+        property: String,
+        ty: u8,
+    },
+}
+
+#[derive(Debug, PartialEq)]
 pub struct Tree {
+    pub warnings: Vec<Warning>,
     /// Index zero is the synthetic DataModel root; subsequent IDs follow file order.
     pub instances: Vec<Instance>,
     pub metadata: Map<String, String>,
@@ -27,6 +42,7 @@ impl Tree {
     }
     pub(crate) fn new(cx: &mut Context<'_>) -> Result<Self, Error> {
         let mut tree = Self {
+            warnings: Vec::new(),
             instances: Vec::new(),
             metadata: Map::default(),
         };

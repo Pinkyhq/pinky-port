@@ -4,7 +4,7 @@ use crate::{
     bounded::{Budget, Buf, escaped},
     scripts::Analysis,
 };
-use place_reader::Tree;
+use place_reader::{Tree, tree::Warning};
 
 fn rigs(b: &mut Buf<'_>, tree: &Tree, layout: &Layout) -> Result<(), Error> {
     const SIX: [&str; 6] = [
@@ -91,6 +91,27 @@ pub(crate) fn render(
             "  {status}: {}\n",
             assets.iter().filter(|a| a.status == status).count()
         ))?;
+    }
+    for warning in &tree.warnings {
+        match warning {
+            Warning::DecimalBytes => b.text(
+                "Some characters in this file are written as numbers that can be read in two ways. Check names and texts with accents or symbols.\n",
+            )?,
+            Warning::EmbeddedContent { object, property } => {
+                b.text("Unresolved embedded content at ")?;
+                b.text(layout.paths.get(*object).ok_or(Error("invalid path"))?)?;
+                b.text(".")?;
+                escaped(&mut b, property)?;
+                b.text(" was left empty.\n")?;
+            }
+            Warning::SkippedColumn { class, property, ty } => {
+                b.text("Skipped column ")?;
+                escaped(&mut b, class)?;
+                b.text(".")?;
+                escaped(&mut b, property)?;
+                b.display(format_args!(" (type {ty:#04x})\n"))?;
+            }
+        }
     }
     for (title, status) in [
         ("Assets needing a decision", "needs-file"),

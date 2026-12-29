@@ -287,3 +287,14 @@ fn server_scripts_comparisons_and_comments_set_no_movement() {
         );
     }
 }
+
+#[test]
+fn unreadable_column_lists_class_property_and_type() {
+    let mut bytes = include_bytes!("../../place_reader/tests/fixtures/all-values.rbxl").to_vec();
+    let offset = bytes.windows(3).position(|s| s == b"v1\x01").unwrap();
+    bytes[offset + 2] = 255;
+    let limits = Limits::default();
+    let t = place_reader::read(&bytes, &limits).unwrap();
+    let r = prepare(&t, &Options::default(), &limits).unwrap().report;
+    assert!(r.contains("Skipped column Folder.v1 (type 0xff)"));
+}

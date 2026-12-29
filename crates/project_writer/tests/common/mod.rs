@@ -32,6 +32,7 @@ pub fn tree() -> Tree {
             children: Vec::new(),
             properties: Default::default(),
         }],
+        warnings: Vec::new(),
         metadata: Default::default(),
     }
 }

@@ -554,3 +554,41 @@ fn independent_limit_messages() {
         "total decoded size limit exceeded"
     );
 }
+
+#[test]
+fn compact_frames_and_signed_pairs() {
+    for (marker, rotation, expected) in [
+        (2, vec![], [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]),
+        (
+            0,
+            vec![1f32, 2., 3., 4.],
+            [[-25., -20., 22.], [28., -19., 4.], [-10., 20., -9.]],
+        ),
+    ] {
+        let mut data = vec![marker];
+        for component in rotation {
+            data.extend(component.to_le_bytes());
+        }
+        for n in [12f32, 3., 4.] {
+            data.extend(n.to_bits().rotate_left(1).to_be_bytes());
+        }
+        let tree = read(&file(&property(17, &data)), &Limits::default()).unwrap();
+        assert_eq!(
+            tree.instances[1].properties.get("Value"),
+            Some(&Value::CFrame(place_reader::types::CFrame {
+                position: [12., 3., 4.],
+                orientation: expected,
+            }))
+        );
+    }
+    let tree = read(
+        &file(&property(15, &[0, 128, 255, 127])),
+        &Limits::default(),
+    )
+    .unwrap();
+    assert_eq!(
+        tree.instances[1].properties["Value"],
+        Value::Vector2int16([-32768, 32767])
+    );
+    assert!(read(&file(&property(17, &[0; 28])), &Limits::default()).is_err());
+}

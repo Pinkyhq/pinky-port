@@ -1,7 +1,7 @@
 use crate::{
     Error, compression,
     input::{Context, Input, Map, add, at, at_mut, mul},
-    tree::Tree,
+    tree::{Tree, Warning},
     types::*,
 };
 
@@ -88,7 +88,7 @@ pub(crate) fn decode(bytes: &[u8], cx: &mut Context<'_>) -> Result<Tree, Error> 
         return Err(Error("nonzero file reserved bytes"));
     }
     let mut tree = Tree::new(cx)?;
-    let mut class_map: Map<u32, std::ops::Range<usize>> = Map::default();
+    let mut class_map = Map::default();
     let mut referents = Map::default();
     let mut shared = Vec::new();
     let mut total = 0usize;
@@ -169,27 +169,39 @@ pub(crate) fn decode(bytes: &[u8], cx: &mut Context<'_>) -> Result<Tree, Error> 
                     let id = tree.add(&class, cx)?;
                     cx.insert(&mut referents, referent, id)?;
                 }
-                cx.insert(&mut class_map, class_id, start..tree.instances.len())?;
+                cx.insert(
+                    &mut class_map,
+                    class_id,
+                    (class, start..tree.instances.len()),
+                )?;
             }
             b"PROP" => {
                 let class_id = chunk.u32()?;
                 let name = chunk.string(cx)?;
-                let range = class_map
+                let (class, range) = class_map
                     .get(&class_id)
-                    .ok_or(Error("unknown property class"))?
-                    .clone();
+                    .ok_or(Error("unknown property class"))?;
                 if chunk.bytes.is_empty() {
                     continue;
                 }
                 let ty = chunk.u8()?;
-                if !matches!(ty, 1..=14 | 16 | 18..=28 | 30..=34) {
+                if !matches!(ty, 1..=28 | 30..=34) {
+                    let class = cx.string(class)?;
+                    cx.push(
+                        &mut tree.warnings,
+                        Warning::SkippedColumn {
+                            class,
+                            property: name,
+                            ty,
+                        },
+                    )?;
                     continue;
                 }
                 if name == "Name" && ty != 1 {
                     return Err(Error("Name must be a string"));
                 }
                 let values = values(&mut chunk, ty, range.len(), &referents, &shared, cx)?;
-                for (id, value) in range.zip(values) {
+                for (id, value) in range.clone().zip(values) {
                     let instance = at_mut(&mut tree.instances, id)?;
                     if name == "Name" {
                         if let Value::BinaryString(bytes) = value {
@@ -255,6 +267,17 @@ fn lossy(mut bytes: &[u8], cx: &mut Context<'_>) -> Result<String, Error> {
     }
     cx.string_len(out.len())?;
     String::from_utf8(out).map_err(|_| Error("invalid UTF-8"))
+}
+
+fn quaternion(input: &mut Input<'_>) -> Result<Matrix3, Error> {
+    let [x, y, z] = vector3(input)?;
+    let w = input.f32()?;
+    let (xx, yy, zz) = (x + x, y + y, z + z);
+    Ok([
+        [1.0 - (z * zz + y * yy), x * yy - w * zz, w * yy + x * zz],
+        [w * zz + x * yy, 1.0 - (z * zz + x * xx), y * zz - w * xx],
+        [x * zz - w * yy, y * zz + w * xx, 1.0 - (y * yy + x * xx)],
+    ])
 }
 
 fn values(
@@ -353,7 +376,7 @@ fn values(
                 )?;
             }
         }
-        16 | 30 => {
+        16 | 17 | 30 => {
             if ty == 30 && input.u8()? != 16 {
                 return Err(Error("invalid optional CFrame marker"));
             }
@@ -361,7 +384,9 @@ fn values(
             let mut rotations = Vec::new();
             for _ in 0..count {
                 let id = input.u8()?;
-                let matrix = if id == 0 {
+                let matrix = if id == 0 && ty == 17 {
+                    quaternion(input)?
+                } else if id == 0 {
                     [vector3(input)?, vector3(input)?, vector3(input)?]
                 } else {
                     rotation(id)?
@@ -470,6 +495,7 @@ fn values(
                         }
                         Value::Axes(v)
                     }
+                    15 => Value::Vector2int16([input.i16()?, input.i16()?]),
                     20 => Value::Vector3int16([input.i16()?, input.i16()?, input.i16()?]),
                     21 => {
                         let count = input.len()?;
