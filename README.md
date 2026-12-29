@@ -11,8 +11,8 @@ pinky-port is not affiliated with or endorsed by Roblox Corporation. Roblox™ i
 * Reads binary and XML place and model files, telling them apart by their contents.
 * Keeps every object and property its reader understands, including property names it has never seen before.
 * Writes every Script, LocalScript and ModuleScript out byte for byte. It never runs, changes or translates them.
-* Lists every asset the game refers to (images, sounds, meshes, animations), so you can supply the files you have
-  or mark the ones you will skip.
+* Lists the asset references it recognizes. Supply or skip IDs used in properties. Review IDs found only in scripts
+  separately.
 * Writes a report: what was found, what still needs a file, character rigs, suggested walk speed and jump power
   limits, newer script syntax, and code worth a second look.
 
@@ -49,7 +49,7 @@ my-project/
   place.xml      the map: every object and property, readable and editable
   scripts/       every script as a .lua file, in folders that follow the game's tree
   assets/        the files you supplied, named by asset number (123.png)
-  assets.tsv     every asset the game uses and its status
+  assets.tsv     recognized asset references and their status
   report.txt     what the tool found and the choices you made
 ```
 

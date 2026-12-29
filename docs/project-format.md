@@ -14,12 +14,15 @@ my-project/
 The whole map as XML, rooted at `<pinky version="1" era="e1">`.
 
 * Items nest their children, and property names are kept exactly as found, including names the tool does not know.
-  A value type the reader cannot read is dropped and cannot come back.
+  Unreadable value types are dropped. The report lists skipped binary columns by class, property and type number.
+* Enum tokens keep item names and empty values for the engine to resolve. Each ColorSequence point stores
+  time, red, green, blue and envelope, in that order.
 * Referents are `R1`, `R2` and so on, numbered depth first in tree order, so the same file always gives the same
   output.
 * Shared strings and network asset blobs are written inline as `BinaryString` base64. There are no metadata or
   shared-string sections.
 * Content addresses use a `url` child; Content references to objects use an `object` child holding a referent.
+  Embedded `binary` and `hash` content becomes empty. The report identifies each affected object and property.
 * A standalone EnumItem value uses `Type` and `Value` children.
 * A text saved with a `FontFace` and no `Font` also gets the `Font` item that face stands for (family, weight and
   style as the platform's `Font.fromEnum` gives them); a face with no item, such as a font added later, gets none,
@@ -37,7 +40,9 @@ The whole map as XML, rooted at `<pinky version="1" era="e1">`.
 Each Script, LocalScript and ModuleScript is a file in folders that follow its ancestors' names:
 
 * `.server.lua` for a Script, `.client.lua` for a LocalScript, `.lua` for a ModuleScript.
-* The source is written byte for byte.
+* The decoded source is written byte for byte. In XML, adjacent decimal escapes that form a complete UTF-8
+  character are read together. Other numeric escapes are Unicode characters. The report flags decimal escapes
+  in the range 128 through 255 because both interpretations are possible. CDATA keeps escape text literal.
 * Characters that are unsafe in file names and reserved device names are replaced. Names are shortened to 100 UTF-8
   bytes without splitting a character.
 * Names that collide, including names differing only in case, get numbered suffixes (`Start (2).lua`). The suffix
