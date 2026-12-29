@@ -298,3 +298,15 @@ fn unreadable_column_lists_class_property_and_type() {
     let r = prepare(&t, &Options::default(), &limits).unwrap().report;
     assert!(r.contains("Skipped column Folder.v1 (type 0xff)"));
 }
+
+#[test]
+fn module_movement_uses_class_even_with_server_suffix() {
+    let mut t = tree();
+    script(&mut t, 0, "ModuleScript", "Run.server", "h.WalkSpeed = 32");
+    script(&mut t, 0, "Script", "Run.client", "h.WalkSpeed = 64");
+    let options = Options::default();
+    let r = prepare(&t, &options, &Limits::default()).unwrap().report;
+    assert!(r.contains("scripts/Run.server.lua:1: WalkSpeed = 32"));
+    assert!(r.contains("Suggested walk speed limit: 32\n"));
+    assert!(!r.contains("WalkSpeed = 64"));
+}

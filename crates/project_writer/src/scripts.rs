@@ -258,7 +258,6 @@ pub(crate) fn analyze<'a>(scripts: &[Script<'a>], cx: &Budget) -> Result<Analysi
     for (script, s) in scripts.iter().enumerate() {
         let mut code = Buf::new(cx);
         let tokens = lex(s.source, cx, &mut code)?;
-        let player_side = !s.file.ends_with(".server.lua");
         for (line, raw) in code.data.split(|&b| b == b'\n').enumerate() {
             let chars = std::str::from_utf8(raw).map_or(raw.len(), |s| s.chars().count());
             if chars > 2000 {
@@ -290,7 +289,9 @@ pub(crate) fn analyze<'a>(scripts: &[Script<'a>], cx: &Budget) -> Result<Analysi
                 .checked_sub(1)
                 .map_or(b"".as_slice(), |n| text(&tokens, n));
             let member = matches!(prev, b"." | b":");
-            if player_side && let Some((property, v)) = movement_assignment(&tokens, n) {
+            if s.player_side
+                && let Some((property, v)) = movement_assignment(&tokens, n)
+            {
                 let value = tokens
                     .get(v)
                     .filter(|v| v.kind == Kind::Number)

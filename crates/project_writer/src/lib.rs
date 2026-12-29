@@ -43,6 +43,7 @@ pub struct Supply {
 pub struct Script<'a> {
     pub file: String,
     pub source: &'a [u8],
+    player_side: bool,
 }
 
 pub struct Project<'a> {
@@ -151,10 +152,10 @@ pub fn prepare<'a>(
     }
     for &id in &layout.order {
         let i = tree.get(id).ok_or(Error("invalid object"))?;
-        let ext = match i.class.as_str() {
-            "Script" => ".server.lua",
-            "LocalScript" => ".client.lua",
-            "ModuleScript" => ".lua",
+        let (ext, player_side) = match i.class.as_str() {
+            "Script" => (".server.lua", false),
+            "LocalScript" => (".client.lua", true),
+            "ModuleScript" => (".lua", true),
             _ => continue,
         };
         let Some(value) = i.properties.get("Source") else {
@@ -181,7 +182,14 @@ pub fn prepare<'a>(
             &cx,
         )?;
         cx.insert(&mut script_map, id, scripts.len())?;
-        cx.push(&mut scripts, Script { file, source })?;
+        cx.push(
+            &mut scripts,
+            Script {
+                file,
+                source,
+                player_side,
+            },
+        )?;
     }
     let findings = scripts::analyze(&scripts, &cx)?;
     let (assets, supplies) =
