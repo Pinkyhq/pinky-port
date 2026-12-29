@@ -1,7 +1,7 @@
 use crate::{
     Error, base64,
     input::{Context, Map, add, at, at_mut},
-    tree::Tree,
+    tree::{Tree, Warning},
     types::*,
     xml_parse::{self, Element, local},
 };
@@ -14,6 +14,9 @@ pub(crate) fn decode(bytes: &[u8], cx: &mut Context<'_>) -> Result<Tree, Error> 
     }
     whitespace(root)?;
     let mut tree = Tree::new(cx)?;
+    if cx.decimal_bytes {
+        cx.push(&mut tree.warnings, Warning::DecimalBytes)?;
+    }
     let mut stack = Vec::new();
     let mut referents = Map::default();
     let mut shared = Map::default();

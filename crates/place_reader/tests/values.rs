@@ -504,3 +504,34 @@ fn xml_utf16_byte_orders() {
         assert!(read(&bytes, &Limits::default()).is_err());
     }
 }
+
+#[test]
+fn decimal_bytes_preserve_utf8_text() {
+    let xml = r#"<roblox version="4"><Item class="Script"><Properties>
+        <string name="Name">&#195;&#169;&#240;&#159;&#153;&#130;</string>
+        <ProtectedString name="Source">return "&#195;&#169;é&#233;&#xE9;&#128578;<![CDATA[&#195;&#169;]]>"</ProtectedString>
+        <string name="&#195;&#169;">&#226;&#130;&#172;</string>
+    </Properties></Item></roblox>"#;
+    let t = read(xml.as_bytes(), &Limits::default()).unwrap();
+    let i = &t.instances[1];
+    assert_eq!(i.name, "é🙂");
+    assert_eq!(
+        i.properties["Source"],
+        Value::String(r#"return "éééé🙂&#195;&#169;""#.into())
+    );
+    assert_eq!(i.properties["é"], Value::String("€".into()));
+}
+
+#[test]
+fn spaces_between_text_fragments_survive() {
+    let xml = br#"<roblox version="4"><Item class="Script"><Properties>
+        <ProtectedString name="Source"><![CDATA[return]]> <![CDATA[123]]></ProtectedString>
+        <string name="Name"> <!--a-->one<!--b-->&#9;<!--c-->two<!--d--> </string>
+        <string name="Blank"> <!--e-->&#9;</string>
+    </Properties></Item></roblox>"#;
+    let tree = read(xml, &Limits::default()).unwrap();
+    let i = &tree.instances[1];
+    assert_eq!(i.properties["Source"], Value::String("return 123".into()));
+    assert_eq!(i.name, " one\ttwo ");
+    assert_eq!(i.properties["Blank"], Value::String(String::new()));
+}

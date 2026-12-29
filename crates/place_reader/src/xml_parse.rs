@@ -41,6 +41,12 @@ fn name_char(c: char) -> bool {
         || matches!(c, '-' | '.' | '0'..='9' | '\u{b7}' | '\u{300}'..='\u{36f}' | '\u{203f}'..='\u{2040}')
 }
 
+fn xml_text(bytes: Vec<u8>) -> Result<String, Error> {
+    #[cfg(test)]
+    VALIDATED_BYTES.with(|n| n.set(n.get().saturating_add(bytes.len())));
+    String::from_utf8(bytes).map_err(|_| Error("invalid XML UTF-8"))
+}
+
 fn append(out: &mut Vec<u8>, text: &str, cx: &mut Context<'_>) -> Result<(), Error> {
     cx.string_len(add(out.len(), text.len())?)?;
     cx.reserve(out, text.len())?;
@@ -48,55 +54,99 @@ fn append(out: &mut Vec<u8>, text: &str, cx: &mut Context<'_>) -> Result<(), Err
     Ok(())
 }
 
-fn decoded(
+type Characters<'a> = std::iter::Peekable<std::str::Chars<'a>>;
+
+fn entity(chars: &mut Characters<'_>) -> Result<(char, bool), Error> {
+    let mut decimal = false;
+    let mut entity = [0u8; 32];
+    let mut len = 0;
+    loop {
+        let next = chars.next().ok_or(Error("unterminated XML entity"))?;
+        if next == ';' {
+            break;
+        }
+        if !next.is_ascii() {
+            return Err(Error("invalid XML entity"));
+        }
+        *entity.get_mut(len).ok_or(Error("invalid XML entity"))? = next as u8;
+        len = add(len, 1)?;
+    }
+    let token = std::str::from_utf8(entity.get(..len).ok_or(Error("invalid XML entity"))?)
+        .map_err(|_| Error("invalid XML entity"))?;
+    let ch = match token {
+        "amp" => '&',
+        "lt" => '<',
+        "gt" => '>',
+        "quot" => '"',
+        "apos" => '\'',
+        _ => {
+            let (digits, radix) = if let Some(hex) = token.strip_prefix("#x") {
+                (hex, 16)
+            } else if let Some(dec) = token.strip_prefix('#') {
+                (dec, 10)
+            } else {
+                return Err(Error("unknown XML entity"));
+            };
+            if digits.is_empty() || !digits.chars().all(|c| c.is_digit(radix)) {
+                return Err(Error("invalid XML character reference"));
+            }
+            decimal = radix == 10;
+            char::from_u32(
+                u32::from_str_radix(digits, radix)
+                    .map_err(|_| Error("invalid XML character reference"))?,
+            )
+            .ok_or(Error("invalid XML character reference"))?
+        }
+    };
+    Ok((ch, decimal))
+}
+
+// Only consume adjacent decimal escapes together for one complete UTF-8 character.
+fn decimal_utf8(first: u8, chars: &mut Characters<'_>) -> Result<Option<char>, Error> {
+    let width = match first {
+        0xc2..=0xdf => 2,
+        0xe0..=0xef => 3,
+        0xf0..=0xf4 => 4,
+        _ => return Ok(None),
+    };
+    let mut next = chars.clone();
+    let mut bytes = [first; 4];
+    let bytes = bytes.get_mut(..width).ok_or(Error("invalid UTF-8 width"))?;
+    for byte in bytes.iter_mut().skip(1) {
+        if next.next() != Some('&') {
+            return Ok(None);
+        }
+        let (ch, decimal) = entity(&mut next)?;
+        if !decimal || !matches!(ch as u32, 128..=191) {
+            return Ok(None);
+        }
+        *byte = ch as u8;
+    }
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        return Ok(None);
+    };
+    *chars = next;
+    Ok(text.chars().next())
+}
+
+fn decode_into(
+    out: &mut Vec<u8>,
     text: &str,
     entities: bool,
     attribute: bool,
     cx: &mut Context<'_>,
-) -> Result<String, Error> {
-    let mut out = Vec::new();
+) -> Result<(), Error> {
     let mut chars = text.chars().peekable();
     while let Some(mut ch) = chars.next() {
         if ch == '&' && entities {
-            let mut entity = [0u8; 32];
-            let mut len = 0;
-            loop {
-                let next = chars.next().ok_or(Error("unterminated XML entity"))?;
-                if next == ';' {
-                    break;
+            let (value, decimal) = entity(&mut chars)?;
+            ch = value;
+            if decimal && matches!(value as u32, 128..=255) {
+                cx.decimal_bytes = true;
+                if let Some(decoded) = decimal_utf8(value as u8, &mut chars)? {
+                    ch = decoded;
                 }
-                if !next.is_ascii() {
-                    return Err(Error("invalid XML entity"));
-                }
-                *entity.get_mut(len).ok_or(Error("invalid XML entity"))? = next as u8;
-                len = add(len, 1)?;
             }
-            let token = std::str::from_utf8(entity.get(..len).ok_or(Error("invalid XML entity"))?)
-                .map_err(|_| Error("invalid XML entity"))?;
-            ch = match token {
-                "amp" => '&',
-                "lt" => '<',
-                "gt" => '>',
-                "quot" => '"',
-                "apos" => '\'',
-                _ => {
-                    let (digits, radix) = if let Some(hex) = token.strip_prefix("#x") {
-                        (hex, 16)
-                    } else if let Some(dec) = token.strip_prefix('#') {
-                        (dec, 10)
-                    } else {
-                        return Err(Error("unknown XML entity"));
-                    };
-                    if digits.is_empty() || !digits.chars().all(|c| c.is_digit(radix)) {
-                        return Err(Error("invalid XML character reference"));
-                    }
-                    char::from_u32(
-                        u32::from_str_radix(digits, radix)
-                            .map_err(|_| Error("invalid XML character reference"))?,
-                    )
-                    .ok_or(Error("invalid XML character reference"))?
-                }
-            };
         } else if ch == '\r' {
             if chars.peek() == Some(&'\n') {
                 chars.next();
@@ -109,9 +159,9 @@ fn decoded(
             return Err(Error("invalid XML character"));
         }
         let mut buf = [0; 4];
-        append(&mut out, ch.encode_utf8(&mut buf), cx)?;
+        append(out, ch.encode_utf8(&mut buf), cx)?;
     }
-    String::from_utf8(out).map_err(|_| Error("invalid XML UTF-8"))
+    Ok(())
 }
 
 struct Source<'a> {
@@ -152,6 +202,12 @@ impl<'a> Source<'a> {
         self.consume(end.len())?;
         Ok(value)
     }
+}
+
+struct OpenElement {
+    id: usize,
+    text: Vec<u8>,
+    has_cdata: bool,
 }
 
 pub(crate) fn parse(bytes: &[u8], cx: &mut Context<'_>) -> Result<Vec<Element>, Error> {
@@ -196,7 +252,7 @@ pub(crate) fn parse(bytes: &[u8], cx: &mut Context<'_>) -> Result<Vec<Element>, 
         text: text.strip_prefix('\u{feff}').unwrap_or(text),
     };
     let mut elements: Vec<Element> = Vec::new();
-    let mut stack: Vec<usize> = Vec::new();
+    let mut stack: Vec<OpenElement> = Vec::new();
     let mut declaration_allowed = true;
     while !src.text.is_empty() {
         if src.text.starts_with("<!--") {
@@ -254,8 +310,9 @@ pub(crate) fn parse(bytes: &[u8], cx: &mut Context<'_>) -> Result<Vec<Element>, 
         } else if src.text.starts_with("<![CDATA[") {
             src.consume(9)?;
             let raw = src.until("]]>")?;
-            let id = *stack.last().ok_or(Error("CDATA outside XML root"))?;
-            add_text(at_mut(&mut elements, id)?, raw, false, cx)?;
+            let open = stack.last_mut().ok_or(Error("CDATA outside XML root"))?;
+            open.has_cdata = true;
+            decode_into(&mut open.text, raw, false, false, cx)?;
         } else if src.text.starts_with("<!") {
             return Err(Error("DOCTYPE and markup declarations are forbidden"));
         } else if src.text.starts_with("</") {
@@ -265,9 +322,19 @@ pub(crate) fn parse(bytes: &[u8], cx: &mut Context<'_>) -> Result<Vec<Element>, 
             if src.consume(1)? != ">" {
                 return Err(Error("invalid XML closing element"));
             }
-            let id = stack.pop().ok_or(Error("unexpected XML closing element"))?;
-            if at_mut(&mut elements, id)?.name != name {
+            let open = stack.pop().ok_or(Error("unexpected XML closing element"))?;
+            let element = at_mut(&mut elements, open.id)?;
+            if element.name != name {
                 return Err(Error("mismatched XML element"));
+            }
+            element.text = xml_text(open.text)?;
+            if !open.has_cdata
+                && element
+                    .text
+                    .chars()
+                    .all(|c| matches!(c, ' ' | '\t' | '\r' | '\n'))
+            {
+                element.text.clear();
             }
         } else if src.text.starts_with('<') {
             if stack.is_empty() && !elements.is_empty() {
@@ -283,7 +350,7 @@ pub(crate) fn parse(bytes: &[u8], cx: &mut Context<'_>) -> Result<Vec<Element>, 
             src.consume(if empty { 2 } else { 1 })?;
             let id = elements.len();
             if let Some(parent) = stack.last() {
-                cx.push(&mut at_mut(&mut elements, *parent)?.children, id)?;
+                cx.push(&mut at_mut(&mut elements, parent.id)?.children, id)?;
             }
             cx.push(
                 &mut elements,
@@ -295,7 +362,14 @@ pub(crate) fn parse(bytes: &[u8], cx: &mut Context<'_>) -> Result<Vec<Element>, 
                 },
             )?;
             if !empty {
-                cx.push(&mut stack, id)?;
+                cx.push(
+                    &mut stack,
+                    OpenElement {
+                        id,
+                        text: Vec::new(),
+                        has_cdata: false,
+                    },
+                )?;
             }
         } else {
             let n = src.text.find('<').unwrap_or(src.text.len());
@@ -303,8 +377,8 @@ pub(crate) fn parse(bytes: &[u8], cx: &mut Context<'_>) -> Result<Vec<Element>, 
             if raw.contains("]]>") {
                 return Err(Error("CDATA terminator in XML text"));
             }
-            if let Some(id) = stack.last() {
-                add_text(at_mut(&mut elements, *id)?, raw, true, cx)?;
+            if let Some(open) = stack.last_mut() {
+                decode_into(&mut open.text, raw, true, false, cx)?;
             } else if !raw.trim_matches([' ', '\t', '\r', '\n']).is_empty() {
                 return Err(Error("text outside XML root"));
             }
@@ -355,24 +429,28 @@ fn attributes(
         if raw.contains('<') {
             return Err(Error("less-than in XML attribute"));
         }
-        let value = decoded(raw, true, true, cx)?;
+        let mut bytes = Vec::new();
+        decode_into(&mut bytes, raw, true, true, cx)?;
+        let value = xml_text(bytes)?;
         cx.push(&mut attrs, (key, value))?;
     }
     Ok(attrs)
 }
 
-fn add_text(
-    element: &mut Element,
-    raw: &str,
-    entities: bool,
-    cx: &mut Context<'_>,
-) -> Result<(), Error> {
-    let text = decoded(raw, entities, false, cx)?;
-    if entities && text.chars().all(|c| matches!(c, ' ' | '\t' | '\r' | '\n')) {
-        return Ok(());
-    }
-    let mut bytes = std::mem::take(&mut element.text).into_bytes();
-    append(&mut bytes, &text, cx)?;
-    element.text = String::from_utf8(bytes).map_err(|_| Error("invalid XML UTF-8"))?;
+#[cfg(test)]
+std::thread_local! {
+    static VALIDATED_BYTES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[test]
+fn fragmented_text_validation_is_linear() -> Result<(), Error> {
+    let text = "a".repeat(100);
+    let pieces = format!("<![CDATA[{text}]]>").repeat(1000);
+    let xml = format!("<Source>{pieces}</Source>");
+    let limits = crate::Limits::default();
+    VALIDATED_BYTES.set(0);
+    let elements = parse(xml.as_bytes(), &mut Context::new(&limits))?;
+    assert_eq!(elements.first().map(|e| e.text.len()), Some(100_000));
+    assert_eq!(VALIDATED_BYTES.get(), 100_000);
     Ok(())
 }

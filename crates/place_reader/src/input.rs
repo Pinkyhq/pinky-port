@@ -21,6 +21,7 @@ pub(crate) fn at_mut<T>(values: &mut [T], i: usize) -> Result<&mut T, Error> {
 
 pub(crate) struct Context<'a> {
     pub limits: &'a Limits,
+    pub decimal_bytes: bool,
     allocation_left: usize,
 }
 
@@ -28,6 +29,7 @@ impl<'a> Context<'a> {
     pub fn new(limits: &'a Limits) -> Self {
         Self {
             limits,
+            decimal_bytes: false,
             allocation_left: limits.max_total_decoded_bytes,
         }
     }
