@@ -59,7 +59,8 @@ fn kind(name: &str) -> &'static str {
     match name {
         "Texture" | "TextureId" | "TextureID" | "Image" | "Decal Texture" | "ShirtTemplate"
         | "PantsTemplate" | "Graphic" | "SkyboxBk" | "SkyboxDn" | "SkyboxFt" | "SkyboxLf"
-        | "SkyboxRt" | "SkyboxUp" => "image",
+        | "SkyboxRt" | "SkyboxUp" | "TopImage" | "MidImage" | "BottomImage" | "SunTextureId"
+        | "MoonTextureId" | "CursorIcon" | "Icon" | "Outfit1" | "Outfit2" => "image",
         "MeshId" | "MeshID" => "mesh",
         "SoundId" => "sound",
         "AnimationId" => "animation",

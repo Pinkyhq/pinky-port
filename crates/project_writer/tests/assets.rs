@@ -310,3 +310,34 @@ fn explicit_script_addresses_include_short_ids() {
     assert!(p.assets_tsv.contains("\n42\tscript\t"));
     assert!(p.assets_tsv.contains("\n43\tscript\t"));
 }
+
+#[test]
+fn image_properties_share_one_image_row() {
+    for (class, name) in [
+        ("ScrollingFrame", "TopImage"),
+        ("ScrollingFrame", "MidImage"),
+        ("ScrollingFrame", "BottomImage"),
+        ("Sky", "MoonTextureId"),
+        ("Sky", "SunTextureId"),
+        ("ClickDetector", "CursorIcon"),
+        ("Mouse", "Icon"),
+        ("Pants", "Outfit1"),
+        ("Shirt", "Outfit2"),
+    ] {
+        let mut t = tree();
+        for (class, name) in [(class, name), ("ImageLabel", "Image")] {
+            let id = object(&mut t, 0, class, class);
+            t.instances[id]
+                .properties
+                .insert(name.into(), Value::Content(Content::Uri("123456".into())));
+        }
+        let options = Options::default();
+        let p = prepare(&t, &options, &Limits::default()).unwrap();
+        assert_eq!(p.assets_tsv.lines().count(), 2);
+        assert!(
+            p.assets_tsv.contains("\n123456\timage\t"),
+            "{name} {}",
+            p.assets_tsv
+        );
+    }
+}
